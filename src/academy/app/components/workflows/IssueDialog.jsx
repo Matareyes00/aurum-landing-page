@@ -4,7 +4,7 @@ import { createId } from '../../tasks'
 import { IconTarget, IconTrash } from '../../icons'
 import { useFocusTrap } from '../../useFocusTrap'
 import CodexPanel from './CodexPanel'
-import { useCopy, ISSUE_DIALOG, ENUM_LABELS, WORKBENCH } from '../../copy'
+import { ISSUE_DIALOG, ENUM_LABELS, WORKBENCH } from '../../copy'
 
 const SEVERITIES = ['low', 'medium', 'high', 'critical']
 const CONFIDENCES = ['low', 'medium', 'high']
@@ -24,7 +24,7 @@ export function annotationPixels(annotation) {
 }
 
 function BBoxEditor({ frameDataUrl, sourceWidth, sourceHeight, frameNumber, frameSec, value, onChange }) {
-  const bboxCopy = useCopy(WORKBENCH)
+  const bboxCopy = WORKBENCH
   const stageRef = useRef(null)
   const dragRef = useRef(null)
 
@@ -95,8 +95,8 @@ export default function IssueDialog({ context, tags, onClose, onCreate }) {
   // Sin responder: el tag puede sugerir una severidad, pero nunca se precarga.
   const [severity, setSeverity] = useState(null)
   const [confidence, setConfidence] = useState(null)
-  const t = useCopy(ISSUE_DIALOG)
-  const enumLabel = useCopy(ENUM_LABELS)
+  const t = ISSUE_DIALOG
+  const enumLabel = ENUM_LABELS
   const [startSec, setStartSec] = useState(context.inSec ?? context.currentSec ?? 0)
   const [endSec, setEndSec] = useState(context.outSec ?? context.inSec ?? context.currentSec ?? 0)
   const [affectedArea, setAffectedArea] = useState('')

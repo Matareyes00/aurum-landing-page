@@ -14,14 +14,14 @@ import StageStepper from './StageStepper'
 import SubmittedPanel from './SubmittedPanel'
 import VideoWorkbench from './VideoWorkbench'
 import WorkflowForm from './WorkflowForm'
-import { useCopy, WORKSPACE, STAGE_UI, VALIDATION, WORKFLOW_TAGLINES } from '../../copy'
+import { WORKSPACE, STAGE_UI, VALIDATION, WORKFLOW_TAGLINES } from '../../copy'
 
 export default function WorkflowWorkspace({ user, taskId }) {
   const db = useDb()
-  const t = useCopy(WORKSPACE)
-  const stageCopy = useCopy(STAGE_UI)
-  const validationCopy = useCopy(VALIDATION)
-  const taglines = useCopy(WORKFLOW_TAGLINES)
+  const t = WORKSPACE
+  const stageCopy = STAGE_UI
+  const validationCopy = VALIDATION
+  const taglines = WORKFLOW_TAGLINES
   const task = getTask(taskId)
   const initial = task ? getEvaluation(task.id, user.id) || createEvaluation(task, user.id) : null
   const [evaluation, setEvaluation] = useState(initial)

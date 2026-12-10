@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { IconCheck, IconPrint } from '../icons'
-import { useCopy, CERTIFICATE } from '../copy'
+import { CERTIFICATE } from '../copy'
 
 function credentialId(userId, courseId, completedAt) {
   const source = `${userId}:${courseId}:${completedAt || 'pending'}`
@@ -22,7 +22,7 @@ function formatDate(timestamp) {
 }
 
 export default function Certificate({ user, course, completedAt, onClose }) {
-  const t = useCopy(CERTIFICATE)
+  const t = CERTIFICATE
   const credential = credentialId(user.id, course.id, completedAt)
   const dialogRef = useRef(null)
 

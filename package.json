@@ -8,14 +8,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "verify:ident": "npm run build && node scripts/run-ident-verification.mjs",
     "verify:academy": "npm run build:demo && node scripts/run-academy-verification.mjs",
     "build:demo": "vite build --mode demo",
     "preview:demo": "npm run build:demo && vite preview"
   },
   "dependencies": {
-    "gsap": "^3.12.5",
-    "lenis": "^1.1.14",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
@@ -24,7 +21,6 @@
     "@testing-library/user-event": "^14.5.2",
     "@vitejs/plugin-react": "^6.0.5",
     "jsdom": "^25.0.1",
-    "pngjs": "^7.0.0",
     "puppeteer-core": "^25.3.0",
     "vite": "^8.2.1",
     "vitest": "^4.1.10"

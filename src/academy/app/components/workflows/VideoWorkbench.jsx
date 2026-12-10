@@ -3,7 +3,7 @@ import {
   IconChevronLeft, IconChevronRight, IconPause, IconPlay, IconPlus,
   IconRepeat, IconTarget, IconZoomIn, IconZoomOut,
 } from '../../icons'
-import { useCopy, WORKBENCH } from '../../copy'
+import { WORKBENCH } from '../../copy'
 
 function timecode(seconds) {
   const safe = Math.max(0, Number(seconds) || 0)
@@ -39,7 +39,7 @@ export function updateMarkRange(control, type, seconds) {
 }
 
 export default function VideoWorkbench({ task, issues, selectedIssue, onSelectIssue, onAddIssue, onInspect, disabled }) {
-  const t = useCopy(WORKBENCH)
+  const t = WORKBENCH
   const refs = useRef([])
   const [controls, setControls] = useState(() => createOutputControls(task.outputs))
   const [toolsOpen, setToolsOpen] = useState(() => typeof window === 'undefined' || window.innerWidth > 620)

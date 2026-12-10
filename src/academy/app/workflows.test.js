@@ -128,7 +128,7 @@ describe('workflow domain', () => {
     expect(validateEvaluation(task, evaluation)).toEqual([])
   })
 
-  it('translates every validation code and workflow tagline in both languages', () => {
+  it('translates every validation code and workflow tagline ', () => {
     const db = createSeedDb()
     const emitted = new Set()
     for (const task of db.tasks) {
@@ -136,16 +136,14 @@ describe('workflow domain', () => {
       for (const code of validateEvaluation(task, evaluation)) emitted.add(code)
     }
 
-    for (const lang of ['es', 'en']) {
-      for (const code of emitted) {
-        expect(VALIDATION[lang][code], `falta ${lang}.${code}`).toBeTypeOf('string')
-      }
-      for (const workflowId of WORKFLOW_IDS) {
-        expect(WORKFLOW_TAGLINES[lang][workflowId], `falta tagline ${lang}.${workflowId}`).toBeTypeOf('string')
-      }
-      for (const tag of CODEX_SEED) {
-        expect(CODEX_TEXT[lang][tag.id], `falta codex ${lang}.${tag.id}`).toHaveLength(3)
-      }
+    for (const code of emitted) {
+      expect(VALIDATION[code], `missing ${code}`).toBeTypeOf('string')
+    }
+    for (const workflowId of WORKFLOW_IDS) {
+      expect(WORKFLOW_TAGLINES[workflowId], `missing tagline ${workflowId}`).toBeTypeOf('string')
+    }
+    for (const tag of CODEX_SEED) {
+      expect(CODEX_TEXT[tag.id], `missing codex ${tag.id}`).toHaveLength(3)
     }
   })
 
@@ -182,10 +180,8 @@ describe('workflow domain', () => {
       const evaluation = createEvaluation(task, 'u_ana')
       const rows = summaryRows(task, evaluation)
       expect(rows.some((row) => row.key === 'issueCount'), `${task.workflowId} sin conteo de issues`).toBe(true)
-      for (const lang of ['es', 'en']) {
-        for (const row of rows) {
-          expect(SUMMARY_LABELS[lang][row.key], `falta ${lang}.${row.key}`).toBeTypeOf('string')
-        }
+      for (const row of rows) {
+        expect(SUMMARY_LABELS[row.key], `missing ${row.key}`).toBeTypeOf('string')
       }
     }
   })

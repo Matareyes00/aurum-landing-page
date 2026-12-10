@@ -1,6 +1,6 @@
 import { IconCheck } from '../../icons'
 import { STAGES, stageProgress, firstPendingStage } from '../../stages'
-import { useCopy, STAGE_UI } from '../../copy'
+import { STAGE_UI } from '../../copy'
 
 /**
  * Recorrido de etapas de la evaluación. En desktop funciona como índice: marca
@@ -8,7 +8,7 @@ import { useCopy, STAGE_UI } from '../../copy'
  * el CSS oculta las secciones que no son la etapa activa.
  */
 export default function StageStepper({ stage, states, onStage }) {
-  const t = useCopy(STAGE_UI)
+  const t = STAGE_UI
   const { done, total } = stageProgress(states)
   const pending = firstPendingStage(states)
 

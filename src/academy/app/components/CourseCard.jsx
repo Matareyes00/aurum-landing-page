@@ -1,10 +1,10 @@
 import { navigate } from '../router'
 import { ProgressBar } from './ui'
 import { IconPlay, IconClock, IconCheck, IconArrowRight } from '../icons'
-import { useCopy, COURSE_CARD } from '../copy'
+import { COURSE_CARD } from '../copy'
 
 export default function CourseCard({ course, percent = 0, completed = false, started = false }) {
-  const t = useCopy(COURSE_CARD)
+  const t = COURSE_CARD
   const cta = completed ? t.review : started ? t.continue : t.start
   return (
     <article className="course-card">

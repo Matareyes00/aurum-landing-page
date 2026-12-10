@@ -1,6 +1,5 @@
 /* Reusable portal UI primitives — all Aurum-styled, no external deps. */
 
-import { useLang } from '../copy'
 
 export function initials(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -67,9 +66,4 @@ export function Field({ label, hint, children }) {
 
 export function Eyebrow({ children }) {
   return <span className="p-eyebrow">{children}</span>
-}
-
-/** The portal is English-only: the language switch no longer renders. */
-export function LangSwitch() {
-  return null
 }

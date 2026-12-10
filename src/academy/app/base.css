@@ -1,0 +1,125 @@
+/* Base del portal: reset y botones heredados de la hoja global anterior. */
+@import '../../styles/tokens.css';
+
+:root {
+  --bg: var(--surface-0);
+  --bg-2: var(--surface-1);
+  --muted: var(--text-secondary);
+  --faint: var(--text-muted);
+  --hairline: var(--border-default);
+  --hairline-soft: var(--border-subtle);
+  --serif: var(--font-sans);
+  --trajan: var(--font-sans);
+  --sans: var(--font-sans);
+  --mono: var(--font-mono);
+  --gold-grad: linear-gradient(var(--gold), var(--gold));
+}
+
+em, i { font-style: normal;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--black);
+  color: var(--ivory);
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(212, 169, 78, 0.85);
+  color: var(--surface-1);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1.05rem 2.2rem;
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  transition: color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.btn--gold {
+  background: var(--gold);
+  color: var(--surface-1);
+  border: none;
+  font-weight: 400;
+}
+
+.btn--gold::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 244, 210, 0.55), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn--gold:hover::after { left: 130%;
+}
+
+.btn--gold:hover {
+  box-shadow: 0 0 42px rgba(212, 169, 78, 0.28);
+}
+
+.btn--ghost {
+  background: transparent;
+  border: 1px solid var(--hairline);
+  color: var(--gold);
+}
+
+.btn--ghost:hover {
+  border-color: var(--gold);
+  color: var(--gold-hi);
+}
+
+@media (max-width: 560px) {
+  .form { grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.accent-text { color: var(--accent-text); }

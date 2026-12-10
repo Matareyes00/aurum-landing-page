@@ -1,6 +1,6 @@
 import { IconArrowLeft, IconArrowRight, IconCheck, IconSave } from '../../icons'
 import { STAGES, stageProgress } from '../../stages'
-import { useCopy, STAGE_UI, WORKSPACE } from '../../copy'
+import { STAGE_UI, WORKSPACE } from '../../copy'
 
 /**
  * Barra inferior fija en mobile: estado de guardado, progreso, navegación entre
@@ -8,8 +8,8 @@ import { useCopy, STAGE_UI, WORKSPACE } from '../../copy'
  * pie del formulario.
  */
 export default function EvaluationBottomBar({ stage, states, saveState, disabled, onStage, onSave, onSubmit, onCodex }) {
-  const t = useCopy(STAGE_UI)
-  const workspace = useCopy(WORKSPACE)
+  const t = STAGE_UI
+  const workspace = WORKSPACE
   const { done, total } = stageProgress(states)
   const index = STAGES.indexOf(stage)
   const isLast = index === STAGES.length - 1

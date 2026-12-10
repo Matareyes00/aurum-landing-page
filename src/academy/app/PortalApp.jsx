@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { useAuth } from './auth'
 import { useRoute } from './router'
 import Login from './components/Login'
@@ -12,38 +12,16 @@ import CodexView from './components/workflows/CodexView'
 import WorkflowQueue from './components/workflows/WorkflowQueue'
 import WorkflowWorkspace from './components/workflows/WorkflowWorkspace'
 
-const prefersReduced =
-  typeof window !== 'undefined' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 export default function PortalApp() {
   const user = useAuth()
   const route = useRoute()
-  const lightRef = useRef(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [route.name, route.id])
 
-  useEffect(() => {
-    if (prefersReduced || !window.matchMedia('(pointer: fine)').matches) return
-    const light = lightRef.current
-    const onMove = (event) => {
-      light.style.setProperty('--mx', `${event.clientX}px`)
-      light.style.setProperty('--my', `${event.clientY}px`)
-      light.classList.add('is-on')
-    }
-    window.addEventListener('pointermove', onMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onMove)
-  }, [])
-
   if (!user) {
-    return (
-      <>
-        <div className="cursor-light portal-cursor-light" ref={lightRef} />
-        <Login />
-      </>
-    )
+    return <Login />
   }
 
   const isAdmin = user.role === 'admin'
@@ -77,11 +55,8 @@ export default function PortalApp() {
   }
 
   return (
-    <>
-      <div className="cursor-light portal-cursor-light" ref={lightRef} />
-      <Shell user={user}>
-        <div className="portal-route" key={`${route.name}:${route.id || ''}`}>{view}</div>
-      </Shell>
-    </>
+    <Shell user={user}>
+      <div className="portal-route" key={`${route.name}:${route.id || ''}`}>{view}</div>
+    </Shell>
   )
 }

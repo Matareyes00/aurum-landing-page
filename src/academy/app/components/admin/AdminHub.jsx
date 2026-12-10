@@ -15,14 +15,14 @@ import {
 } from '../../tasks'
 import { WORKFLOWS, workflowById } from '../../workflows'
 import { IconArrowLeft, IconArrowRight, IconCheck, IconEdit, IconPlus, IconSave, IconSettings, IconTrash } from '../../icons'
-import { useCopy, useLang, ADMIN_HUB } from '../../copy'
+import { ADMIN_HUB } from '../../copy'
 import { Avatar, Eyebrow } from '../ui'
 
 const TABS = ['people', 'workflows', 'tasks', 'codex', 'results']
 const TAB_KEYS = { people: 'tabPeople', workflows: 'tabWorkflows', tasks: 'tabTasks', codex: 'tabCodex', results: 'tabResults' }
 
 function AdminTabs({ active }) {
-  const t = useCopy(ADMIN_HUB)
+  const t = ADMIN_HUB
   const normalized = active === 'workflow' ? 'workflows' : active === 'task' ? 'tasks' : active
   return <nav className="admin-tabs">{TABS.map((id) => <button type="button" className={normalized === id ? 'is-active' : ''} key={id} onClick={() => navigate(`/admin/${id}`)}>{t[TAB_KEYS[id]]}</button>)}</nav>
 }
@@ -32,7 +32,7 @@ function Toggle({ checked, onChange, label }) {
 }
 
 function PeopleAdmin({ db }) {
-  const t = useCopy(ADMIN_HUB)
+  const t = ADMIN_HUB
   const evaluators = db.users.filter((user) => user.role !== 'admin')
   return <div className="admin-people-list">{evaluators.map((user) => {
     const workflows = new Set(db.workflowAssignments[user.id] || [])
@@ -48,7 +48,7 @@ function PeopleAdmin({ db }) {
 }
 
 function WorkflowsAdmin({ db }) {
-  const t = useCopy(ADMIN_HUB)
+  const t = ADMIN_HUB
   return <div className="admin-workflow-list">{WORKFLOWS.map((workflow) => {
     const config = db.workflowConfigs[workflow.id]
     const assigned = Object.values(db.workflowAssignments).filter((ids) => ids.includes(workflow.id)).length
@@ -63,7 +63,7 @@ function WorkflowsAdmin({ db }) {
 }
 
 function WorkflowConfigEditor({ db, workflowId }) {
-  const t = useCopy(ADMIN_HUB)
+  const t = ADMIN_HUB
   const workflow = workflowById(workflowId)
   const stored = db.workflowConfigs[workflowId]
   const [form, setForm] = useState(stored)
@@ -86,7 +86,7 @@ function WorkflowConfigEditor({ db, workflowId }) {
 }
 
 function TasksAdmin({ db }) {
-  const t = useCopy(ADMIN_HUB)
+  const t = ADMIN_HUB
   const add = () => {
     const task = createTask()
     navigate(`/admin/task/${task.id}`)
@@ -101,7 +101,7 @@ function TasksAdmin({ db }) {
 }
 
 function TaskEditor({ db, taskId }) {
-  const t = useCopy(ADMIN_HUB)
+  const t = ADMIN_HUB
   const task = db.tasks.find((item) => item.id === taskId)
   const [form, setForm] = useState(task)
   useEffect(() => setForm(task), [taskId, task?.updatedAt])
@@ -130,7 +130,7 @@ function TaskEditor({ db, taskId }) {
 }
 
 function CodexAdmin({ db }) {
-  const t = useCopy(ADMIN_HUB)
+  const t = ADMIN_HUB
   const [editing, setEditing] = useState(null)
   const [draft, setDraft] = useState(null)
   const begin = (tag) => { setEditing(tag.id); setDraft(tag) }
@@ -140,9 +140,8 @@ function CodexAdmin({ db }) {
 }
 
 function ResultsAdmin({ db }) {
-  const t = useCopy(ADMIN_HUB)
-  const lang = useLang()
-  const locale = lang === 'en' ? 'en-US' : 'es-AR'
+  const t = ADMIN_HUB
+  const locale = 'en-US'
   const evaluations = Object.values(db.evaluations).flatMap((byUser) => Object.values(byUser)).filter((evaluation) => evaluation.status === 'submitted')
   return <div className="results-list">{evaluations.length ? evaluations.map((evaluation) => {
     const task = db.tasks.find((item) => item.id === evaluation.taskId)
@@ -154,7 +153,7 @@ function ResultsAdmin({ db }) {
 
 export default function AdminHub({ route }) {
   const db = useDb()
-  const t = useCopy(ADMIN_HUB)
+  const t = ADMIN_HUB
   const section = route.section || 'people'
   const submissions = useMemo(() => Object.values(db.evaluations).flatMap((value) => Object.values(value)).filter((evaluation) => evaluation.status === 'submitted').length, [db.evaluations])
   let content

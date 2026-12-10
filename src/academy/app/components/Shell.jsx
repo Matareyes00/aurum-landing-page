@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { logout } from '../auth'
 import { navigate, useRoute } from '../router'
-import { Avatar, LangSwitch } from './ui'
+import { Avatar } from './ui'
 import { IconHome, IconBook, IconUser, IconShield, IconLogout, IconWorkflow } from '../icons'
 import { useStorageStatus } from '../store'
-import { useCopy, SHELL } from '../copy'
+import { SHELL } from '../copy'
 
 function NavLink({ to, active, icon: Icon, children }) {
   return (
@@ -21,7 +21,7 @@ function NavLink({ to, active, icon: Icon, children }) {
 
 export default function Shell({ user, children }) {
   const route = useRoute()
-  const t = useCopy(SHELL)
+  const t = SHELL
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
   const isAdmin = user.role === 'admin'
@@ -37,8 +37,6 @@ export default function Shell({ user, children }) {
 
   return (
     <div className="portal">
-      <div className="vignette" />
-      <div className="grain" />
 
       <header className="pnav">
         <button className="pnav-brand" type="button" onClick={() => navigate('/')} aria-label={t.brandAria}>
@@ -64,7 +62,6 @@ export default function Shell({ user, children }) {
         </nav>
 
         <div className="pnav-side">
-          <LangSwitch />
           <div className="pnav-user" ref={menuRef}>
           <button
             type="button"

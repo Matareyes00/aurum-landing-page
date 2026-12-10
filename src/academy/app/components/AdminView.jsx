@@ -9,11 +9,11 @@ import {
 } from '../data'
 import { Avatar, Eyebrow, ProgressBar } from './ui'
 import { IconCheck, IconPlus } from '../icons'
-import { useCopy, ADMIN_VIEW } from '../copy'
+import { ADMIN_VIEW } from '../copy'
 
 export default function AdminView() {
   useDb()
-  const t = useCopy(ADMIN_VIEW)
+  const t = ADMIN_VIEW
   const students = getUsers().filter((u) => u.role === 'student')
   const totalAssignments = students.reduce((total, student) => total + getAssignments(student.id).length, 0)
   const completedCourses = students.reduce(

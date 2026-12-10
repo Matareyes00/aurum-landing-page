@@ -17,7 +17,7 @@ import {
   IconStar,
 } from '../icons'
 import Certificate from './Certificate'
-import { useCopy, PLAYER } from '../copy'
+import { PLAYER } from '../copy'
 
 function Section({ section }) {
   switch (section.type) {
@@ -60,7 +60,7 @@ function Section({ section }) {
 }
 
 function Quiz({ module, savedAnswer, selected, feedback, onSelect, onConfirm }) {
-  const t = useCopy(PLAYER)
+  const t = PLAYER
   const answered = !!savedAnswer
   return (
     <div className="reader-quiz">
@@ -106,7 +106,7 @@ function Quiz({ module, savedAnswer, selected, feedback, onSelect, onConfirm }) 
 }
 
 export default function CoursePlayer({ user, courseId }) {
-  const t = useCopy(PLAYER)
+  const t = PLAYER
   useDb()
   const course = courseById(courseId)
   const [selected, setSelected] = useState(null)

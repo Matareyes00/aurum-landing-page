@@ -1,7 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import PortalApp from './PortalApp'
-import '../../styles/global.css'
+import './base.css'
 import './portal.css'
 import './workflows.css'
 

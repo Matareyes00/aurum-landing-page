@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { login } from '../auth'
 import { IconArrowRight } from '../icons'
-import { LangSwitch } from './ui'
-import { useCopy, LOGIN, AUTH_ERRORS } from '../copy'
+import { LOGIN, AUTH_ERRORS } from '../copy'
 
 export default function Login() {
-  const t = useCopy(LOGIN)
-  const authErrors = useCopy(AUTH_ERRORS)
+  const t = LOGIN
+  const authErrors = AUTH_ERRORS
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -34,21 +33,18 @@ export default function Login() {
       <div className="login-atmos" aria-hidden="true">
         <span className="login-beam" />
       </div>
-      <div className="vignette" />
-      <div className="grain" />
 
       <main className="login-card">
         <span className="panel-corners" aria-hidden="true">
           <span /><span /><span /><span />
         </span>
-        <LangSwitch className="login-lang" />
         <div className="login-brand">
           <img src="/brand/aurum-wordmark.svg" alt="Aurum" className="login-word" />
           <span className="login-academy">ACADEMY</span>
         </div>
         <p className="login-eyebrow">{t.eyebrow}</p>
         <h1 className="login-title">
-          {t.titleLead}<em className="gold-text shimmer">{t.titleAccent}</em>.
+          {t.titleLead}<em className="accent-text">{t.titleAccent}</em>.
         </h1>
 
         <form className="login-form" onSubmit={submit}>

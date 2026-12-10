@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { IconSearch } from '../../icons'
-import { useCopy, CODEX_PANEL, CODEX_TEXT } from '../../copy'
+import { CODEX_PANEL, CODEX_TEXT } from '../../copy'
 
 export default function CodexPanel({ tags, selectedId, onSelect, counts = {} }) {
-  const t = useCopy(CODEX_PANEL)
-  const codexText = useCopy(CODEX_TEXT)
+  const t = CODEX_PANEL
+  const codexText = CODEX_TEXT
   const [query, setQuery] = useState('')
 
   /** Texto del tag en el idioma activo; si falta, el que quedó guardado. */

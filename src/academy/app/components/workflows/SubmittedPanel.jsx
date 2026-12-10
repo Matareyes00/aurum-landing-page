@@ -1,11 +1,11 @@
 import { navigate } from '../../router'
 import { IconArrowRight, IconCheck } from '../../icons'
 import EvaluationSummary from './EvaluationSummary'
-import { useCopy, STAGE_UI } from '../../copy'
+import { STAGE_UI } from '../../copy'
 
 /** Confirmación tras enviar: resumen humano y acceso a la próxima tarea. */
 export default function SubmittedPanel({ task, evaluation, nextTask }) {
-  const t = useCopy(STAGE_UI)
+  const t = STAGE_UI
 
   return (
     <section className="submitted-panel" role="status">

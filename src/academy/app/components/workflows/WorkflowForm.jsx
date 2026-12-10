@@ -1,6 +1,6 @@
 import { createId } from '../../tasks'
 import { IconPlus, IconTrash } from '../../icons'
-import { useCopy, WORKFLOW_FORM, ENUM_LABELS, DEFAULT_REASON_LABELS } from '../../copy'
+import { WORKFLOW_FORM, ENUM_LABELS, DEFAULT_REASON_LABELS } from '../../copy'
 
 function Field({ label, children, className = '' }) {
   return <label className={`wf-field ${className}`}><span>{label}</span>{children}</label>
@@ -116,9 +116,9 @@ function ContinuityForm({ task, result, onChange, disabled, t, enumLabel }) {
 }
 
 export default function WorkflowForm({ task, result, onChange, disabled, config }) {
-  const t = useCopy(WORKFLOW_FORM)
-  const enumLabel = useCopy(ENUM_LABELS)
-  const reasonLabel = useCopy(DEFAULT_REASON_LABELS)
+  const t = WORKFLOW_FORM
+  const enumLabel = ENUM_LABELS
+  const reasonLabel = DEFAULT_REASON_LABELS
   const shared = { disabled, placeholder: t.select, labels: enumLabel }
 
   switch (task.workflowId) {

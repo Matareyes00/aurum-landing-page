@@ -12,11 +12,11 @@ import { StatPill, Eyebrow } from './ui'
 import { IconArrowRight, IconShield } from '../icons'
 import { getTasksForUser } from '../tasks'
 import { getEvaluation } from '../evaluations'
-import { useCopy, HOME } from '../copy'
+import { HOME } from '../copy'
 
 export default function HomeView({ user }) {
   useDb() // re-render on data changes
-  const t = useCopy(HOME)
+  const t = HOME
   const isAdmin = user.role === 'admin'
   const firstName = user.name.split(' ')[0]
 
@@ -42,7 +42,7 @@ export default function HomeView({ user }) {
       <header className="view-hero">
         <Eyebrow>{t.eyebrow}</Eyebrow>
         <h1 className="view-title">
-          {t.greeting}, <em className="gold-text shimmer">{firstName}</em>.
+          {t.greeting}, <em className="accent-text">{firstName}</em>.
         </h1>
         <p className="view-lede">{isAdmin ? t.ledeAdmin : t.ledeStudent}</p>
       </header>

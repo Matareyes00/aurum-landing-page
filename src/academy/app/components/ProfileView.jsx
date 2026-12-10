@@ -3,11 +3,11 @@ import { updateProfile, useDb, getAssignments, getProgress, courseById, courseCo
 import { Avatar, Field, Eyebrow, ProgressBar } from './ui'
 import { IconCheck, IconStar } from '../icons'
 import Certificate from './Certificate'
-import { useCopy, PROFILE } from '../copy'
+import { PROFILE } from '../copy'
 
 export default function ProfileView({ user }) {
   useDb()
-  const t = useCopy(PROFILE)
+  const t = PROFILE
   const [form, setForm] = useState({
     name: user.name,
     craft: user.craft || '',

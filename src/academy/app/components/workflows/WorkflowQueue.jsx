@@ -5,11 +5,11 @@ import { useDb } from '../../store'
 import { workflowById } from '../../workflows'
 import { Eyebrow } from '../ui'
 import { IconArrowRight, IconCheck, IconFilm, IconWorkflow } from '../../icons'
-import { useCopy, QUEUE } from '../../copy'
+import { QUEUE } from '../../copy'
 
 export default function WorkflowQueue({ user }) {
   useDb()
-  const t = useCopy(QUEUE)
+  const t = QUEUE
   const tasks = getTasksForUser(user.id, user.role)
   const pending = tasks.filter((task) => getEvaluation(task.id, user.id)?.status !== 'submitted')
   const submitted = tasks.filter((task) => getEvaluation(task.id, user.id)?.status === 'submitted')

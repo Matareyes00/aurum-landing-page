@@ -8,11 +8,11 @@ import {
 } from '../data'
 import CourseCard from './CourseCard'
 import { Eyebrow } from './ui'
-import { useCopy, COURSES_VIEW } from '../copy'
+import { COURSES_VIEW } from '../copy'
 
 export default function CoursesView({ user }) {
   useDb()
-  const t = useCopy(COURSES_VIEW)
+  const t = COURSES_VIEW
   const isAdmin = user.role === 'admin'
   const assignedIds = getAssignments(user.id)
   const courses = isAdmin ? COURSES : assignedIds.map(courseById).filter(Boolean)
