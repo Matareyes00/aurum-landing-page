@@ -17,7 +17,7 @@ export function Tag({ children, onClick, selected = false, disabled = false, onR
     <span className={cx(classes, disabled && 'is-disabled')}>
       {children}
       {onRemove && (
-        <button type="button" className="ds-tag-remove" aria-label={`Quitar ${children}`} onClick={onRemove} disabled={disabled}>
+        <button type="button" className="ds-tag-remove" aria-label={`Remove ${children}`} onClick={onRemove} disabled={disabled}>
           ×
         </button>
       )}

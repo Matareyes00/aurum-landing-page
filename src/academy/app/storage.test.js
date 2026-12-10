@@ -73,7 +73,7 @@ describe('Academy storage v2', () => {
     expect(getDb().users.find((user) => user.id === 'u_ana')).toMatchObject({
       name: 'Ana segura',
       role: 'student',
-      password: 'alumno',
+      password: 'student',
     })
     expect(updateUserRole('u_ana', 'admin')).toBe(false)
     expect(updateUserRole('u_ana', 'expert')).toBe(true)

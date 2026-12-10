@@ -5,7 +5,7 @@ import { cx } from './cx'
  * `steps`: [{ id, label, hint?, error? }]. `current`: índice activo.
  * Con `onSelect`, los pasos ya completados son navegables.
  */
-export function Stepper({ steps, current = 0, onSelect, label = 'Progreso', className }) {
+export function Stepper({ steps, current = 0, onSelect, label = 'Progress', className }) {
   return (
     <nav aria-label={label} className={cx('ds-stepper', className)}>
       <ol>

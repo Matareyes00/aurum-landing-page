@@ -25,7 +25,7 @@ export default function Login() {
 
   const useDemo = (nextUsername) => {
     setUsername(nextUsername)
-    setPassword(nextUsername === 'admin' ? 'admin' : 'alumno')
+    setPassword(nextUsername === 'admin' ? 'admin' : 'student')
     setError('')
   }
 
@@ -92,7 +92,7 @@ export default function Login() {
           <span>{t.demoLabel}</span>
           <div className="login-demo-options">
             <button type="button" onClick={() => useDemo('admin')}>{t.demoAdmin}</button>
-            <button type="button" onClick={() => useDemo('alumno')}>{t.demoStudent}</button>
+            <button type="button" onClick={() => useDemo('student')}>{t.demoStudent}</button>
           </div>
         </div>
 

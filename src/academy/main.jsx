@@ -1,7 +1,9 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import AcademyApp from './AcademyApp'
-import '../styles/global.css'
+import '../ui/ui.css'
+import '../styles/landing.css'
+import './academy.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

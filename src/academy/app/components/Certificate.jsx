@@ -14,7 +14,7 @@ function credentialId(userId, courseId, completedAt) {
 }
 
 function formatDate(timestamp) {
-  return new Intl.DateTimeFormat('es-AR', {
+  return new Intl.DateTimeFormat('en-US', {
     day: '2-digit',
     month: 'long',
     year: 'numeric',

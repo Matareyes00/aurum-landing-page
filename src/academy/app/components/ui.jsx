@@ -1,6 +1,6 @@
 /* Reusable portal UI primitives — all Aurum-styled, no external deps. */
 
-import { useLang, setLang } from '../copy'
+import { useLang } from '../copy'
 
 export function initials(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -69,28 +69,7 @@ export function Eyebrow({ children }) {
   return <span className="p-eyebrow">{children}</span>
 }
 
-/** Selector ES/EN — comparte el store de idioma con la landing pública. */
-export function LangSwitch({ className = '' }) {
-  const lang = useLang()
-  return (
-    <div className={`lang-switch ${className}`} role="group" aria-label="Language / Idioma">
-      <button
-        type="button"
-        className={lang === 'es' ? 'is-active' : ''}
-        onClick={() => setLang('es')}
-        aria-pressed={lang === 'es'}
-      >
-        ES
-      </button>
-      <span aria-hidden="true">/</span>
-      <button
-        type="button"
-        className={lang === 'en' ? 'is-active' : ''}
-        onClick={() => setLang('en')}
-        aria-pressed={lang === 'en'}
-      >
-        EN
-      </button>
-    </div>
-  )
+/** The portal is English-only: the language switch no longer renders. */
+export function LangSwitch() {
+  return null
 }

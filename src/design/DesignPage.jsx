@@ -5,17 +5,17 @@ import { Button, Card, CardHeader, Input, Modal, ProgressBar, SegmentTimeline, S
    se sirve en `npm run dev` y en el build interno (`npm run build:demo`). */
 
 const COLORS = [
-  { group: 'Identidad', items: [
+  { group: 'Identity', items: [
     ['--black', '#070503'], ['--ivory', '#f1e9da', true], ['--gold', '#d4a94e', true], ['--gold-hi', '#f6e2a0', true], ['--gold-deep', '#8a6420'],
   ] },
-  { group: 'Superficies', items: [
+  { group: 'Surfaces', items: [
     ['--surface-0', '#070503'], ['--surface-1', '#110d09'], ['--surface-2', '#1a1510'], ['--surface-3', '#26201a'],
   ] },
-  { group: 'Texto y bordes', items: [
+  { group: 'Text and borders', items: [
     ['--text-primary', '#f1e9da', true], ['--text-secondary', '#b7aa97', true], ['--text-muted', '#968b7b', true], ['--text-disabled', '#6b6152'],
     ['--border-default', '#3a3127'], ['--border-strong', '#86775f'],
   ] },
-  { group: 'Funcionales', items: [
+  { group: 'Functional', items: [
     ['--success', '#8fbf87', true], ['--warning', '#eb9a54', true], ['--error', '#ef7a6c', true], ['--info', '#8db4dc', true],
     ['--success-bg', '#23261b'], ['--warning-bg', '#302114'], ['--error-bg', '#301c17'], ['--info-bg', '#222427'],
   ] },
@@ -25,11 +25,11 @@ const TYPE = [
   ['--text-display', 'Human data quality for AI', 'var(--weight-display)'],
   ['--text-3xl', 'Egocentric data & QC', 'var(--weight-display)'],
   ['--text-2xl', 'Segment QC', 'var(--weight-display)'],
-  ['--text-xl', 'Revisión de pasos, mano y objeto', 'var(--weight-semibold)'],
-  ['--text-lg', 'Lead: cada clip pasa por checks, flags y revisión humana.', 'var(--weight-regular)'],
-  ['--text-md', 'Cuerpo: el revisor marca el error, elige la severidad y deja una nota breve.', 'var(--weight-regular)'],
-  ['--text-sm', 'UI densa: labels, celdas de tabla, botones.', 'var(--weight-medium)'],
-  ['--text-xs', 'Metadatos y eyebrows — nunca más chico que esto.', 'var(--weight-medium)'],
+  ['--text-xl', 'Step, hand and object review', 'var(--weight-semibold)'],
+  ['--text-lg', 'Lead: every clip goes through checks, flags and human review.', 'var(--weight-regular)'],
+  ['--text-md', 'Body: the reviewer marks the error, picks a severity and leaves a short note.', 'var(--weight-regular)'],
+  ['--text-sm', 'Dense UI: labels, table cells, buttons.', 'var(--weight-medium)'],
+  ['--text-xs', 'Metadata and eyebrows — never smaller than this.', 'var(--weight-medium)'],
 ]
 
 const SPACE = [1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -57,10 +57,10 @@ const CLIP = [
 ]
 
 const STEPS = [
-  { id: 'cal', label: 'Calibración', hint: 'Gold set' },
-  { id: 'prac', label: 'Práctica', hint: '3 tipos de tarea' },
-  { id: 'eval', label: 'Evaluación', hint: 'Score vs gold' },
-  { id: 'cert', label: 'Certificado', hint: 'QC Reviewer L1' },
+  { id: 'cal', label: 'Calibration', hint: 'Gold set' },
+  { id: 'prac', label: 'Practice', hint: '3 task types' },
+  { id: 'eval', label: 'Evaluation', hint: 'Score vs gold' },
+  { id: 'cert', label: 'Certificate', hint: 'QC Reviewer L1' },
 ]
 
 function Swatch({ name, hex, light }) {
@@ -100,11 +100,11 @@ export default function DesignPage() {
       <main className="dp">
         <header className="dp-header">
           <img src="/brand/aurum-lockup.svg" alt="Aurum" />
-          <p>Sistema de diseño · v0.2 · reglas en DESIGN.md.</p>
+          <p>Design system · v0.2 · rules in DESIGN.md.</p>
         </header>
 
 
-        <Section id="hero" title="Patrón: hero con producto" intro="La portada muestra el trabajo real (un clip revisado paso a paso), no atmósfera. Titular con una promesa concreta, liviano y con tracking cerrado; metadatos en mono.">
+        <Section id="hero" title="Pattern: hero with product" intro="The hero shows the actual work (a clip reviewed step by step), not atmosphere. A concrete promise in a light, tightly tracked headline; metadata in mono.">
           <div className="dp-hero">
             <div className="dp-hero-copy">
               <p className="ds-eyebrow">Human data quality for AI</p>
@@ -135,7 +135,7 @@ export default function DesignPage() {
           </div>
         </Section>
 
-        <Section id="type" title="Tipografía" intro="Inter para todo (UI, títulos, cuerpo) y JetBrains Mono para datos: timestamps, IDs, scores. Cinzel vive solo dentro del logotipo, como imagen.">
+        <Section id="type" title="Typography" intro="Inter for everything (UI, headings, body) and JetBrains Mono for data: timestamps, IDs, scores. The logo is an SVG image.">
           {TYPE.map(([token, sample, weight]) => (
             <div className="dp-type-row" key={token}>
               <code>{token}</code>
@@ -154,7 +154,7 @@ export default function DesignPage() {
           </div>
         </Section>
 
-        <Section id="color" title="Color" intro="Negro, marfil y dorado como identidad; cuatro superficies cálidas; funcionales mapeados a severidad de QC. Todas las combinaciones de texto pasan AA.">
+        <Section id="color" title="Color" intro="Black, ivory and gold as identity; four warm surfaces; functional colors mapped to QC severity. Every text pairing passes AA.">
           {COLORS.map((g) => (
             <div key={g.group}>
               <h3 className="dp-sub">{g.group}</h3>
@@ -167,7 +167,7 @@ export default function DesignPage() {
           ))}
         </Section>
 
-        <Section id="space" title="Espaciado, radios y sombras" intro="Escala de 4 px. Radios chicos; la elevación se resuelve sobre todo con superficies, la sombra solo en overlays.">
+        <Section id="space" title="Spacing, radii and shadows" intro="4 px scale. Small radii; elevation comes mostly from surfaces, shadows only on overlays.">
           <div className="dp-stack">
             {SPACE.map((n) => (
               <div className="dp-space" key={n}>
@@ -176,7 +176,7 @@ export default function DesignPage() {
               </div>
             ))}
           </div>
-          <h3 className="dp-sub">Radios</h3>
+          <h3 className="dp-sub">Radii</h3>
           <div className="dp-grid">
             {RADII.map((r) => (
               <div key={r} className="dp-box" style={{ borderRadius: `var(${r})` }}>
@@ -184,7 +184,7 @@ export default function DesignPage() {
               </div>
             ))}
           </div>
-          <h3 className="dp-sub">Sombras</h3>
+          <h3 className="dp-sub">Shadows</h3>
           <div className="dp-grid">
             {SHADOWS.map((s) => (
               <div key={s} className="dp-box" style={{ boxShadow: `var(${s})`, borderRadius: 'var(--radius-md)' }}>
@@ -192,7 +192,7 @@ export default function DesignPage() {
               </div>
             ))}
           </div>
-          <h3 className="dp-sub">Motion (pasá el mouse)</h3>
+          <h3 className="dp-sub">Motion (hover)</h3>
           <div className="dp-grid dp-grid--wide">
             {MOTION.map(([d, e]) => (
               <div key={d} className="dp-motion-lane">
@@ -205,14 +205,14 @@ export default function DesignPage() {
           </div>
         </Section>
 
-        <Section id="button" title="Button" intro="Un solo primary por vista. Estados: hover, focus (anillo dorado), disabled y loading.">
+        <Section id="button" title="Button" intro="One primary per view. States: hover, focus (gold ring), disabled and loading.">
           <div className="dp-row">
             <Button>Request a pilot</Button>
-            <Button variant="secondary">Ver ejemplo</Button>
-            <Button variant="ghost">Cancelar</Button>
-            <Button variant="danger">Descartar</Button>
+            <Button variant="secondary">View sample</Button>
+            <Button variant="ghost">Cancel</Button>
+            <Button variant="danger">Discard</Button>
           </div>
-          <h3 className="dp-sub">Tamaños y estados</h3>
+          <h3 className="dp-sub">Sizes and states</h3>
           <div className="dp-row">
             <Button size="sm">Small</Button>
             <Button size="lg">Large</Button>
@@ -220,70 +220,70 @@ export default function DesignPage() {
             <Button variant="secondary" disabled>
               Disabled
             </Button>
-            <Button loading>Enviando</Button>
+            <Button loading>Sending</Button>
           </div>
         </Section>
 
-        <Section id="inputs" title="Input y Select" intro="Label siempre visible, ayuda debajo; el error reemplaza a la ayuda y se anuncia.">
+        <Section id="inputs" title="Input and Select" intro="Label always visible, hint below; the error replaces the hint and is announced.">
           <div className="dp-grid dp-grid--wide">
-            <Input label="Email" type="email" placeholder="name@company.com" hint="Te escribimos solo por esta prueba." value={email} onChange={(e) => setEmail(e.target.value)} />
-            <Input label="Clip ID" defaultValue="kitchen_pour_014" error="No existe un clip con ese ID." required />
-            <Input label="Revisor" defaultValue="R-07" disabled />
+            <Input label="Email" type="email" placeholder="name@company.com" hint="We only email you about this pilot." value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input label="Clip ID" defaultValue="kitchen_pour_014" error="No clip with that ID." required />
+            <Input label="Reviewer" defaultValue="R-07" disabled />
             <Select
-              label="Tipo de tarea"
-              placeholder="Elegí uno"
+              label="Task type"
+              placeholder="Choose one"
               options={[
                 { value: 'segment', label: 'Segment QC' },
                 { value: 'caption', label: 'Caption QC' },
                 { value: 'pairwise', label: 'Pairwise preference' },
               ]}
             />
-            <Select label="Severidad" error="Elegí una severidad." options={[{ value: 'major', label: 'Major' }, { value: 'minor', label: 'Minor' }]} placeholder="—" required />
+            <Select label="Severity" error="Choose a severity." options={[{ value: 'major', label: 'Major' }, { value: 'minor', label: 'Minor' }]} placeholder="—" required />
             <Select label="Track" disabled options={[{ value: 't1', label: 'T1 Egocentric data & QC' }]} />
           </div>
         </Section>
 
-        <Section id="cards" title="Card" intro="Estática, interactiva (hover + focus), seleccionada y deshabilitada.">
+        <Section id="cards" title="Card" intro="Static, interactive (hover + focus), selected and disabled.">
           <div className="dp-grid dp-grid--wide">
             <Card>
               <CardHeader eyebrow="Track T0" title="Human data fundamentals" />
-              <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>Industria, ética, confidencialidad y cómo se trabaja por guía.</p>
+              <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>Industry, ethics, confidentiality and working from a guideline.</p>
             </Card>
             <Card onClick={() => {}}>
-              <CardHeader eyebrow="Track T1" title="Egocentric data & QC" action={<Tag tone="accent">Cohorte 001</Tag>} />
-              <ProgressBar value={40} label="Progreso" />
+              <CardHeader eyebrow="Track T1" title="Egocentric data & QC" action={<Tag tone="accent">Cohort 001</Tag>} />
+              <ProgressBar value={40} label="Progress" />
             </Card>
             <Card onClick={() => {}} selected>
               <CardHeader eyebrow="Track T2" title="Generative video evaluation" />
-              <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>Seleccionada.</p>
+              <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>Selected.</p>
             </Card>
             <Card onClick={() => {}} disabled>
-              <CardHeader eyebrow="Próximamente" title="Robotics & manipulation" />
-              <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>Deshabilitada.</p>
+              <CardHeader eyebrow="Coming soon" title="Robotics & manipulation" />
+              <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>Disabled.</p>
             </Card>
           </div>
         </Section>
 
-        <Section id="table" title="Table" intro="Números tabulares, mono para IDs y tiempos. Filas navegables con teclado; borde rojo marca fila con error.">
+        <Section id="table" title="Table" intro="Tabular numbers, mono for IDs and times. Keyboard-navigable rows; a red edge marks a row with an error.">
           <Table
-            caption="Hallazgos · lote de muestra (anonimizado)"
+            caption="Findings · sample batch (anonymized)"
             selectedId={selectedRow}
             onRowClick={(row) => setSelectedRow(row.id)}
             columns={[
               { key: 'id', header: 'ID', mono: true },
               { key: 'clip', header: 'Clip', mono: true },
-              { key: 'step', header: 'Paso' },
-              { key: 'ts', header: 'Tiempo', mono: true, align: 'end' },
-              { key: 'severity', header: 'Severidad', render: (r) => <SeverityBadge level={r.severity} /> },
-              { key: 'reviewer', header: 'Revisor', mono: true },
+              { key: 'step', header: 'Step' },
+              { key: 'ts', header: 'Time', mono: true, align: 'end' },
+              { key: 'severity', header: 'Severity', render: (r) => <SeverityBadge level={r.severity} /> },
+              { key: 'reviewer', header: 'Reviewer', mono: true },
             ]}
             rows={ROWS}
           />
-          <h3 className="dp-sub">Vacía</h3>
-          <Table columns={[{ key: 'a', header: 'Clip' }, { key: 'b', header: 'Estado' }]} rows={[]} empty="Todavía no hay clips en este lote." />
+          <h3 className="dp-sub">Empty</h3>
+          <Table columns={[{ key: 'a', header: 'Clip' }, { key: 'b', header: 'Status' }]} rows={[]} empty="No clips in this batch yet." />
         </Section>
 
-        <Section id="severity" title="SeverityBadge y Tag" intro="La severidad siempre lleva texto e ícono, no solo color. Major = error, Minor = warning.">
+        <Section id="severity" title="SeverityBadge and Tag" intro="Severity always has text and an icon, never color alone. Major = error, Minor = warning.">
           <div className="dp-row">
             <SeverityBadge level="major" />
             <SeverityBadge level="minor" />
@@ -295,11 +295,11 @@ export default function DesignPage() {
           <h3 className="dp-sub">Tags</h3>
           <div className="dp-row">
             <Tag>Egocentric</Tag>
-            <Tag tone="accent">Cohorte 001</Tag>
-            <Tag onRemove={() => {}}>Mano</Tag>
-            <Tag disabled>Archivado</Tag>
+            <Tag tone="accent">Cohort 001</Tag>
+            <Tag onRemove={() => {}}>Hand</Tag>
+            <Tag disabled>Archived</Tag>
           </div>
-          <h3 className="dp-sub">Tags como filtro (toggle)</h3>
+          <h3 className="dp-sub">Tags as filters (toggle)</h3>
           <div className="dp-row">
             {['egocentric', 'robotics', 'genvideo', 'evals'].map((d) => (
               <Tag key={d} onClick={() => toggle(d)} selected={domains.includes(d)}>
@@ -312,55 +312,55 @@ export default function DesignPage() {
           </div>
         </Section>
 
-        <Section id="stepper" title="Stepper y ProgressBar" intro="Los pasos completados se pueden volver a abrir; un paso con error se marca en rojo.">
+        <Section id="stepper" title="Stepper and ProgressBar" intro="Completed steps can be reopened; a step with an error is marked red.">
           <Stepper steps={STEPS} current={step} onSelect={setStep} />
           <div className="dp-row" style={{ marginTop: 'var(--space-4)' }}>
             <Button size="sm" variant="secondary" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>
-              Anterior
+              Previous
             </Button>
             <Button size="sm" disabled={step === STEPS.length - 1} onClick={() => setStep((s) => s + 1)}>
-              Siguiente
+              Next
             </Button>
           </div>
-          <h3 className="dp-sub">Con error</h3>
-          <Stepper steps={STEPS.map((s, i) => (i === 2 ? { ...s, error: true, hint: 'Score bajo el umbral' } : s))} current={2} />
-          <h3 className="dp-sub">Progreso</h3>
+          <h3 className="dp-sub">With error</h3>
+          <Stepper steps={STEPS.map((s, i) => (i === 2 ? { ...s, error: true, hint: 'Score below threshold' } : s))} current={2} />
+          <h3 className="dp-sub">Progress</h3>
           <div className="dp-stack">
-            <ProgressBar value={62} label="Clips revisados" />
-            <ProgressBar value={88} label="Acuerdo con gold set" tone="success" />
-            <ProgressBar value={45} label="Tiempo usado" tone="warning" />
+            <ProgressBar value={62} label="Clips reviewed" />
+            <ProgressBar value={88} label="Agreement with gold set" tone="success" />
+            <ProgressBar value={45} label="Time used" tone="warning" />
             <ProgressBar value={15} label="Flags Major" tone="error" />
-            <ProgressBar label="Cargando lote" />
+            <ProgressBar label="Loading batch" />
           </div>
         </Section>
 
-        <Section id="modal" title="Modal" intro="Foco atrapado, Escape cierra y el foco vuelve al botón que lo abrió.">
+        <Section id="modal" title="Modal" intro="Focus is trapped, Escape closes it, and focus returns to the button that opened it.">
           <Button variant="secondary" onClick={() => setModalOpen(true)}>
-            Abrir modal
+            Open modal
           </Button>
           <Modal
             open={modalOpen}
             onClose={() => setModalOpen(false)}
-            title="Marcar hallazgo"
+            title="Log a finding"
             description="kitchen_pour_014 · 00:12.40"
             footer={
               <>
                 <Button variant="ghost" onClick={() => setModalOpen(false)}>
                   Cancelar
                 </Button>
-                <Button onClick={() => setModalOpen(false)}>Guardar</Button>
+                <Button onClick={() => setModalOpen(false)}>Save</Button>
               </>
             }
           >
             <div className="dp-stack">
-              <Select label="Tipo de error" placeholder="Elegí uno" options={[{ value: 'hand', label: 'Mano' }, { value: 'object', label: 'Objeto' }, { value: 'missing', label: 'Paso faltante' }]} />
-              <Select label="Severidad" options={[{ value: 'major', label: 'Major' }, { value: 'minor', label: 'Minor' }]} />
+              <Select label="Error type" placeholder="Choose one" options={[{ value: 'hand', label: 'Hand' }, { value: 'object', label: 'Object' }, { value: 'missing', label: 'Missing step' }]} />
+              <Select label="Severity" options={[{ value: 'major', label: 'Major' }, { value: 'minor', label: 'Minor' }]} />
             </div>
           </Modal>
         </Section>
 
 
-        <Section id="paper" title="Tema papel: reporte de QC" intro="Claro y cálido, solo para documentos que se comparten o imprimen: reportes, caso de muestra y certificado. Mismos componentes, otros tokens (data-theme=&quot;paper&quot;).">
+        <Section id="paper" title="Paper theme: QC report" intro="Light and warm, only for documents that get shared or printed: reports, sample case and certificate. Same components, different tokens (data-theme=&quot;paper&quot;).">
           <div className="ds-root dp-paper" data-theme="paper">
             <div className="dp-paper-head">
               <div>
@@ -383,7 +383,7 @@ export default function DesignPage() {
           </div>
         </Section>
 
-        <p className="dp-footer">Aurum · página interna, no se publica en producción.</p>
+        <p className="dp-footer">Aurum · internal page, not published to production.</p>
       </main>
     </div>
   )

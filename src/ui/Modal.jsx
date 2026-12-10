@@ -65,7 +65,7 @@ export function Modal({ open, onClose, title, description, footer, size = 'md', 
           <h2 className="ds-modal-title" id={titleId}>
             {title}
           </h2>
-          <button type="button" className="ds-modal-close" aria-label="Cerrar" onClick={onClose}>
+          <button type="button" className="ds-modal-close" aria-label="Close" onClick={onClose}>
             ×
           </button>
         </div>

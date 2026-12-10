@@ -1,7 +1,8 @@
 # Aurum — Sistema de diseño (v0.2, propuesta)
 
 > **Estado:** aprobado por JC el 10/12 y aplicado en lo visual a las tres páginas (landing, `/academy/` y portal): fuentes, colores, tamaños, logo y motion.
-> El **copy y la estructura de escenas** (Fase 3) todavía no cambiaron: siguen hablando de cine.
+> **Fase 3 aplicada el 10/12:** la landing (`src/App.jsx` + `src/styles/landing.css`) y `/academy/` (`src/academy/AcademyApp.jsx` + `academy.css`) se reescribieron con los componentes de `src/ui`. El sitio es **solo en inglés**: `src/i18n` siempre devuelve `en` y no hay selector de idioma.
+> Pendiente: formulario real (Tally) en lugar de `mailto`, el portal según la tabla de la sección 6 (Fase 4) y borrar los componentes de cine que ya no se montan (`src/components/*`, `src/fx/*`).
 > Fuente de verdad de los valores: [`src/styles/tokens.css`](src/styles/tokens.css). Componentes: [`src/ui/`](src/ui/).
 
 ## Cómo verlo
@@ -169,7 +170,7 @@ v0.2 se ajustó con un benchmark de webs **públicas** del rubro (titulares livi
 
 ## 6. Revisión de escenas y vistas (Fase 3 y Fase 4)
 
-Decisión propuesta: **se queda**, **se reescribe** o **se elimina**. Nada de esto está aplicado todavía.
+Decisión: **se queda**, **se reescribe** o **se elimina**. Landing y Academy: aplicado el 10/12 (el formulario sigue siendo `mailto`). Portal: pendiente (Fase 4).
 
 ### Landing `/`
 
@@ -243,3 +244,4 @@ Decisión propuesta: **se queda**, **se reescribe** o **se elimina**. Nada de es
 6. **La tabla de la sección 6** (qué escena se queda, se reescribe o se elimina).
 7. **Hero con producto** como dirección para la portada de la Fase 3 (y el titular de ejemplo, que es provisorio).
 8. **Orden de migración** propuesto: (a) cargar `tokens.css` y las fuentes nuevas en las tres páginas; (b) portal (más denso, más ganancia); (c) `/academy/`; (d) landing junto con el copy nuevo de la Fase 3.
+9. **Solo inglés** (10/12): se quita el español de todo el sitio, también del portal demo.

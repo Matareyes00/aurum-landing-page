@@ -18,7 +18,7 @@ export function ProgressBar({ value, label, showValue = true, tone = 'accent', c
       <div
         className="ds-progress-track"
         role="progressbar"
-        aria-label={label || 'Progreso'}
+        aria-label={label || 'Progress'}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
