@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { useState } from 'react'
-import { Button, Input, Select, Modal, ProgressBar, SeverityBadge, Stepper, Table, Tag } from './index'
+import { Button, Input, Select, Modal, ProgressBar, SegmentTimeline, SeverityBadge, Stepper, Table, Tag } from './index'
 
 describe('sistema de diseño · componentes base', () => {
   it('Button deshabilita y marca aria-busy al cargar', () => {
@@ -78,5 +78,13 @@ describe('sistema de diseño · componentes base', () => {
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.activeElement).toBe(opener)
+  })
+
+  it('SegmentTimeline lista los pasos con tiempo y severidad', () => {
+    const { container } = render(<SegmentTimeline duration={20} segments={[{ id: 's1', start: 2, end: 6.5, label: 'Pick up kettle', severity: 'major' }]} />)
+    const view = within(container)
+    expect(view.getByText('Pick up kettle')).toBeTruthy()
+    expect(view.getByText('00:02.00–00:06.50')).toBeTruthy()
+    expect(view.getByText('Major')).toBeTruthy()
   })
 })

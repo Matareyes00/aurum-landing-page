@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Card, CardHeader, Input, Modal, ProgressBar, Select, SeverityBadge, Stepper, Table, Tag } from '../ui'
+import { Button, Card, CardHeader, Input, Modal, ProgressBar, SegmentTimeline, Select, SeverityBadge, Stepper, Table, Tag } from '../ui'
 
 /* Página de muestra del sistema de diseño (/design/). No es pública:
    se sirve en `npm run dev` y en el build interno (`npm run build:demo`). */
@@ -22,9 +22,9 @@ const COLORS = [
 ]
 
 const TYPE = [
-  ['--text-display', 'Human data quality for AI', 'var(--weight-semibold)'],
-  ['--text-3xl', 'Egocentric data & QC', 'var(--weight-semibold)'],
-  ['--text-2xl', 'Segment QC', 'var(--weight-semibold)'],
+  ['--text-display', 'Human data quality for AI', 'var(--weight-display)'],
+  ['--text-3xl', 'Egocentric data & QC', 'var(--weight-display)'],
+  ['--text-2xl', 'Segment QC', 'var(--weight-display)'],
   ['--text-xl', 'Revisión de pasos, mano y objeto', 'var(--weight-semibold)'],
   ['--text-lg', 'Lead: cada clip pasa por checks, flags y revisión humana.', 'var(--weight-regular)'],
   ['--text-md', 'Cuerpo: el revisor marca el error, elige la severidad y deja una nota breve.', 'var(--weight-regular)'],
@@ -46,6 +46,14 @@ const ROWS = [
   { id: 'c-0142', clip: 'kitchen_pour_014', step: 'Pour water', ts: '00:18.02', severity: 'minor', reviewer: 'R-07' },
   { id: 'c-0143', clip: 'desk_cable_003', step: 'Plug charger', ts: '00:04.91', severity: 'pass', reviewer: 'R-02' },
   { id: 'c-0144', clip: 'desk_cable_003', step: 'Coil cable', ts: '00:09.33', severity: 'note', reviewer: 'R-02', error: true },
+]
+
+const CLIP = [
+  { id: 's1', start: 0.4, end: 3.1, label: 'Reach for kettle', severity: 'pass' },
+  { id: 's2', start: 3.1, end: 6.8, label: 'Pick up kettle — wrong hand labeled', severity: 'major' },
+  { id: 's3', start: 6.8, end: 12.2, label: 'Pour water into cup', severity: 'minor' },
+  { id: 's4', start: 12.2, end: 15.0, label: 'Set kettle down', severity: 'pass' },
+  { id: 's5', start: 15.0, end: 18.6, label: 'Missing step: lid closed', severity: 'note' },
 ]
 
 const STEPS = [
@@ -95,11 +103,43 @@ export default function DesignPage() {
           <p>Sistema de diseño · v0.1 · propuesta para aprobación (Fase 2). Reglas en DESIGN.md.</p>
         </header>
 
+
+        <Section id="hero" title="Patrón: hero con producto" intro="La portada muestra el trabajo real (un clip revisado paso a paso), no atmósfera. Titular con una promesa concreta, liviano y con tracking cerrado; metadatos en mono.">
+          <div className="dp-hero">
+            <div className="dp-hero-copy">
+              <p className="ds-eyebrow">Human data quality for AI</p>
+              <h3 className="ds-display">Every step, every hand, reviewed by people.</h3>
+              <p className="ds-lead">Human QC on egocentric, robotics and generative video data. We catch the Major issues before they reach your model.</p>
+              <div className="dp-row">
+                <Button size="lg">Request a pilot</Button>
+                <Button size="lg" variant="ghost">
+                  See a sample report →
+                </Button>
+              </div>
+            </div>
+            <Card className="dp-hero-product">
+              <div className="dp-hero-frame" aria-hidden="true">
+                <span className="ds-meta">kitchen_pour_014 · cam_ego_01</span>
+                <span className="dp-hero-hand" />
+              </div>
+              <SegmentTimeline title="Segment QC · 5 steps" duration={18.6} segments={CLIP} />
+              <div className="dp-row" style={{ marginTop: 'var(--space-3)' }}>
+                <SeverityBadge level="major" count={1} />
+                <SeverityBadge level="minor" count={1} />
+                <SeverityBadge level="note" count={1} />
+                <span className="ds-meta" style={{ marginLeft: 'auto' }}>
+                  agreement vs gold · 0.91
+                </span>
+              </div>
+            </Card>
+          </div>
+        </Section>
+
         <Section id="type" title="Tipografía" intro="Inter para todo (UI, títulos, cuerpo) y JetBrains Mono para datos: timestamps, IDs, scores. Cinzel vive solo dentro del logotipo, como imagen.">
           {TYPE.map(([token, sample, weight]) => (
             <div className="dp-type-row" key={token}>
               <code>{token}</code>
-              <span style={{ fontSize: `var(${token})`, fontWeight: weight, lineHeight: 'var(--leading-tight)', letterSpacing: token.match(/xl|display/) ? 'var(--tracking-tight)' : undefined }}>
+              <span style={{ fontSize: `var(${token})`, fontWeight: weight, lineHeight: 'var(--leading-tight)', letterSpacing: token.match(/3xl|display/) ? 'var(--tracking-display)' : token.match(/xl/) ? 'var(--tracking-tight)' : undefined }}>
                 {sample}
               </span>
             </div>
@@ -317,6 +357,30 @@ export default function DesignPage() {
               <Select label="Severidad" options={[{ value: 'major', label: 'Major' }, { value: 'minor', label: 'Minor' }]} />
             </div>
           </Modal>
+        </Section>
+
+
+        <Section id="paper" title="Tema papel: reporte de QC" intro="Claro y cálido, solo para documentos que se comparten o imprimen: reportes, caso de muestra y certificado. Mismos componentes, otros tokens (data-theme=&quot;paper&quot;).">
+          <div className="ds-root dp-paper" data-theme="paper">
+            <div className="dp-paper-head">
+              <div>
+                <p className="ds-eyebrow">QC report · batch 07</p>
+                <h3 className="ds-h1">Sample findings</h3>
+                <p className="ds-meta">120 clips · 3 reviewers · gold set v2 · anonymized</p>
+              </div>
+              <div className="dp-row">
+                <SeverityBadge level="major" count={9} />
+                <SeverityBadge level="minor" count={31} />
+                <SeverityBadge level="pass" count={80} />
+              </div>
+            </div>
+            <SegmentTimeline title="kitchen_pour_014" duration={18.6} segments={CLIP} />
+            <div className="dp-row" style={{ marginTop: 'var(--space-5)' }}>
+              <Button>Download PDF</Button>
+              <Button variant="secondary">Share link</Button>
+              <Tag tone="accent">QC Reviewer L1</Tag>
+            </div>
+          </div>
         </Section>
 
         <p className="dp-footer">Aurum · página interna, no se publica en producción.</p>

@@ -1,4 +1,4 @@
-# Aurum — Sistema de diseño (v0.1, propuesta)
+# Aurum — Sistema de diseño (v0.2, propuesta)
 
 > **Estado:** propuesta de la Fase 2, pendiente de aprobación de JC y Matías.
 > Todavía **no** se migró ninguna página: la landing, `/academy/` y el portal siguen con sus CSS actuales.
@@ -52,16 +52,20 @@ La página **no** entra al build de producción (`npm run build`, el que corre V
 
 | Token | Tamaño | Uso | Peso | Interlineado |
 |---|---|---|---|---|
-| `--text-display` | 39→61 px (clamp) | Hero de la landing | 600 | `--leading-tight` 1.15 |
-| `--text-3xl` | 39 px | H1 de vista | 600 | tight |
-| `--text-2xl` | 31 px | H2 de sección | 600 | tight |
+| `--text-display` | 39→61 px (clamp) | Hero de la landing (`.ds-display`) | **500** (`--weight-display`) | `--leading-tight` 1.15 |
+| `--text-3xl` | 39 px | H1 de vista (`.ds-h1`) | 500 | tight |
+| `--text-2xl` | 31 px | H2 de sección (`.ds-h2`) | 500 | tight |
 | `--text-xl` | 25 px | H3, título de modal | 600 | tight |
 | `--text-lg` | 20 px | Lead, título de card | 400–600 | `--leading-snug` 1.35 |
 | `--text-md` | 16 px | Cuerpo | 400 | `--leading-normal` 1.6 |
 | `--text-sm` | 14 px | UI densa: labels, tablas, botones | 500 | snug |
 | `--text-xs` | 12 px | Metadatos, eyebrows, ayuda | 500 | snug |
 
-Escala modular 1.25 sobre 16 px. **Mínimo absoluto: 12 px** (`--text-xs`). Títulos desde `--text-xl` llevan `--tracking-tight`; eyebrows en mayúsculas llevan `--tracking-caps`.
+Escala modular 1.25 sobre 16 px. **Mínimo absoluto: 12 px** (`--text-xs`).
+
+- **Titulares grandes y livianos:** display, h1 y h2 en peso 500 con `--tracking-display` (-0.03em) o `--tracking-tight` (-0.02em). El peso 600 queda para títulos chicos (h3, cards, modal).
+- **La mono es la voz de los datos:** eyebrows (`.ds-eyebrow`), encabezados de tabla, metadatos (`.ds-meta`), timestamps, IDs y scores van en JetBrains Mono. Las eyebrows y los encabezados de tabla van en mayúsculas con `--tracking-caps`.
+- **Titular con promesa concreta:** qué hacemos y qué evita el cliente, en una línea ("Every step, every hand, reviewed by people.").
 
 ## 3. Color
 
@@ -87,7 +91,22 @@ Tema oscuro único. Negro, marfil y dorado son la identidad; el resto es funcion
 | `--error` / `-bg` | `#ef7a6c` / `#301c17` | **Major**, errores de formulario | 7.4 (s0) · 5.9 sobre su tinte |
 | `--info` / `-bg` | `#8db4dc` / `#222427` | Notas, información | 9.4 (s0) · 7.2 sobre su tinte |
 
+**Acción primaria:** `--action-bg` / `--action-bg-hover` / `--action-text`. En oscuro es dorado con texto negro (9.3:1). En el tema papel pasa a tinta `#1d1710` con texto crema (16.6:1), porque el dorado sobre crema no llega a 3:1 de borde.
+
+**Dorado como texto:** usar `--accent-text`, nunca `--gold` directo. En oscuro es `#d4a94e`; en papel, `#7a5716` (5.3:1). El foco usa `--focus-color` con la misma lógica.
+
 **Severidad de QC:** `--severity-major` → error, `--severity-minor` → warning, `--severity-pass` → success, `--severity-note` → info. El warning es naranja y no amarillo, para que no se confunda con el dorado de marca.
+
+### Tema papel (`data-theme="paper"`)
+
+Claro y cálido, **solo para documentos** que se comparten o imprimen: reporte de QC, caso de muestra y certificado. La interfaz de producto y la landing siguen en oscuro. Los mismos componentes funcionan sin cambios porque solo cambian los tokens.
+
+| Token | Hex | Contraste |
+|---|---|---|
+| `--surface-0` … `-3` | `#f6f0e4` · `#fbf7ef` · `#efe7d8` · `#ffffff` | — |
+| `--text-primary` / `-secondary` / `-muted` | `#1d1710` / `#4f4536` / `#6b604f` | 14.5 / 7.6 / 5.0 sobre surface-2 |
+| `--border-strong` | `#8c7d66` | 3.3 sobre surface-2 |
+| `--success` · `--warning` · `--error` · `--info` | `#2f6b2a` · `#9a4f0e` · `#b1372a` · `#2c5a8a` | ≥ 4.9 sobre su tinte y sobre surface-2; texto blanco encima ≥ 6.0 |
 
 Reglas:
 - El dorado es **acento**: un CTA primario por vista, foco, selección. No se usa para texto largo ni para fondos grandes.
@@ -118,10 +137,24 @@ Importar `src/ui/ui.css` una vez (ya importa los tokens) y los componentes desde
 | `Modal` | `title`, `description`, `footer`, `sm` · `md` · `lg` | foco atrapado, Escape, devuelve el foco, bloquea scroll, click en el fondo cierra |
 | `Stepper` | `steps` (`label`, `hint`, `error`), `current`, `onSelect` | done (navegable), current (`aria-current="step"`), upcoming (disabled), error |
 | `ProgressBar` | `value`, `label`, `tone` (`accent` · `success` · `warning` · `error`); sin `value` = indeterminada | determinada, indeterminada, acotada 0–100 |
+| `SegmentTimeline` | `duration`, `segments` (`start`, `end`, `label`, `severity`), `title`, `showList` | pasos coloreados por severidad, lista con tiempos en mono; funciona en oscuro y en papel |
+
+Clases de texto: `.ds-display`, `.ds-h1`, `.ds-h2`, `.ds-lead`, `.ds-eyebrow`, `.ds-meta`.
+
+### Patrones
+
+- **Hero con producto:** titular liviano a la izquierda y, a la derecha, una card con el trabajo real (frame del clip con la caja de la mano marcada, `SegmentTimeline` y conteo de severidades). Mostrar el producto en vez de atmósfera.
+- **Reporte en papel:** encabezado con eyebrow mono, `.ds-h1`, metadatos mono y conteo de severidades; debajo, las líneas de tiempo y las acciones.
+
+Ambos están en la página de muestra (`/design/`). El frame del clip en el hero es un placeholder (gradiente) hasta tener un clip propio con consentimiento.
 
 Pendiente para la migración: `Certificate` (el plan lo pide en 2.4, pero depende del diseño del certificado "QC Reviewer L1" de la Fase 4.6), `Avatar` y `StatPill` (se migran tal cual con tokens).
 
 Tests: `src/ui/ui.test.jsx` (vitest + Testing Library).
+
+### Referencias
+
+v0.2 se ajustó con un benchmark de webs **públicas** del rubro (titulares livianos, mono para datos, mostrar el producto, tema claro para documentos) y con sistemas de diseño públicos como referencia general: IBM Carbon (tablas densas, steppers), Vercel Geist, Radix y GitHub Primer. No se usaron herramientas ni plataformas internas de terceros.
 
 ## 6. Revisión de escenas y vistas (Fase 3 y Fase 4)
 
@@ -184,10 +217,11 @@ Decisión propuesta: **se queda**, **se reescribe** o **se elimina**. Nada de es
 
 ## 8. Qué tiene que aprobar JC (y Matías) antes de migrar
 
-1. **Tipografía:** Inter + JetBrains Mono; Cinzel solo como imagen del logo.
+1. **Tipografía:** Inter + JetBrains Mono; Cinzel solo como imagen del logo. Titulares grandes en peso 500 y mono para etiquetas y datos.
 2. **Paleta:** los hex de superficies y los cuatro funcionales, en especial warning naranja para Minor y error coral para Major.
-3. **Tema oscuro único** (sin modo claro por ahora).
+3. **Tema oscuro para producto y landing, y tema papel solo para documentos** (reporte, caso de muestra, certificado).
 4. **Retiro del motion de cine** (ident, letterbox, dust, light sweep, cursor, scramble, sonido, HUD).
 5. **Severidad Major/Minor** en el portal, reemplazando low/medium/high/critical.
 6. **La tabla de la sección 6** (qué escena se queda, se reescribe o se elimina).
-7. **Orden de migración** propuesto: (a) cargar `tokens.css` y las fuentes nuevas en las tres páginas; (b) portal (más denso, más ganancia); (c) `/academy/`; (d) landing junto con el copy nuevo de la Fase 3.
+7. **Hero con producto** como dirección para la portada de la Fase 3 (y el titular de ejemplo, que es provisorio).
+8. **Orden de migración** propuesto: (a) cargar `tokens.css` y las fuentes nuevas en las tres páginas; (b) portal (más denso, más ganancia); (c) `/academy/`; (d) landing junto con el copy nuevo de la Fase 3.

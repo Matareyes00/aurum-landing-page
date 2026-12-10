@@ -26,14 +26,16 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
+  --weight-display: 500; /* display, h1 y h2: grandes y livianos, tracking cerrado */
 
   --leading-tight: 1.15;  /* display y títulos */
   --leading-snug: 1.35;   /* UI, labels */
   --leading-normal: 1.6;  /* cuerpo */
 
+  --tracking-display: -0.03em; /* --text-display y --text-3xl */
   --tracking-tight: -0.02em; /* títulos ≥ --text-xl */
   --tracking-normal: 0;
-  --tracking-caps: 0.08em;   /* eyebrows en mayúsculas */
+  --tracking-caps: 0.08em;   /* eyebrows y labels en mono mayúscula */
 
   /* ---------- Color: identidad ---------- */
   --black: #070503;
@@ -53,7 +55,13 @@
   --text-secondary: #b7aa97; /* 7.1:1 sobre surface-3 */
   --text-muted: #968b7b;     /* 4.8:1 sobre surface-3: mínimo AA para texto */
   --text-disabled: #6b6152;  /* solo para controles deshabilitados (exentos de AA) */
-  --text-on-accent: #070503; /* sobre gold, gold-hi o colores funcionales */
+  --text-on-accent: #070503; /* sobre gold y gold-hi */
+  --text-on-status: #070503; /* sobre success/warning/error/info sólidos */
+
+  /* Acción primaria (botón principal). En oscuro es dorado; en papel, tinta. */
+  --action-bg: #d4a94e;
+  --action-bg-hover: #f6e2a0;
+  --action-text: #070503;
 
   /* Bordes */
   --border-subtle: #2a231b;  /* divisores decorativos */
@@ -70,7 +78,9 @@
   --error-bg: #301c17;
   --info: #8db4dc;
   --info-bg: #222427;
-  --accent-bg: #2c2313; /* tinte dorado (seleccionado, tag activo) */
+  --accent-bg: #2c2313;   /* tinte dorado (seleccionado, tag activo) */
+  --accent-text: #d4a94e; /* dorado como TEXTO (eyebrow, tag acento); en tema papel se oscurece */
+  --focus-color: #d4a94e; /* anillo de foco: ≥3:1 contra el fondo del tema */
 
   /* Severidad de QC → color funcional */
   --severity-major: var(--error);
@@ -108,7 +118,7 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
-  --focus-ring: 0 0 0 var(--border-width-focus) var(--surface-0), 0 0 0 4px var(--gold);
+  --focus-ring: 0 0 0 var(--border-width-focus) var(--surface-0), 0 0 0 4px var(--focus-color);
 
   /* ---------- Motion: corto y funcional ---------- */
   --duration-instant: 80ms;
@@ -129,6 +139,52 @@
   /* ---------- Layout ---------- */
   --container-max: 72rem;
   --container-text: 42rem;
+}
+
+/* ---------- Tema "papel" ----------
+   Claro y cálido, SOLO para documentos: reportes de QC, caso de muestra y
+   certificado. La interfaz de producto y la landing siguen en oscuro.
+   Uso: <div class="ds-root" data-theme="paper">. Contrastes en DESIGN.md. */
+[data-theme='paper'] {
+  color-scheme: light;
+  --surface-0: #f6f0e4;
+  --surface-1: #fbf7ef;
+  --surface-2: #efe7d8;
+  --surface-3: #ffffff;
+  --text-primary: #1d1710;   /* 14.5:1 sobre surface-2 */
+  --text-secondary: #4f4536; /* 7.6:1 */
+  --text-muted: #6b604f;     /* 5.0:1 */
+  --text-disabled: #a79a85;
+  --border-subtle: #e4dac8;
+  --border-default: #d6c9b2;
+  --border-strong: #8c7d66;  /* 3.3:1 sobre surface-2 */
+  --accent-text: #7a5716;    /* 5.3:1 */
+  --accent-bg: #f1e6cc;
+  --focus-color: #7a5716;
+  --text-on-status: #ffffff; /* ≥6:1 sobre los funcionales oscuros del papel */
+  --action-bg: #1d1710;      /* el dorado sobre crema no llega a 3:1 */
+  --action-bg-hover: #3a2f22;
+  --action-text: #fbf7ef;
+  --success: #2f6b2a;
+  --success-bg: #e7eedd;
+  --warning: #9a4f0e;
+  --warning-bg: #f6e6d3;
+  --error: #b1372a;
+  --error-bg: #f7e2dc;
+  --info: #2c5a8a;
+  --info-bg: #e2eaf2;
+  /* Los alias de severidad se resuelven en :root, así que se repiten acá */
+  --severity-major: var(--error);
+  --severity-major-bg: var(--error-bg);
+  --severity-minor: var(--warning);
+  --severity-minor-bg: var(--warning-bg);
+  --severity-pass: var(--success);
+  --severity-pass-bg: var(--success-bg);
+  --severity-note: var(--info);
+  --severity-note-bg: var(--info-bg);
+  --shadow-sm: 0 1px 2px rgba(29, 23, 16, 0.08);
+  --shadow-md: 0 8px 24px rgba(29, 23, 16, 0.1);
+  --shadow-lg: 0 24px 64px rgba(29, 23, 16, 0.16);
 }
 
 @media (prefers-reduced-motion: reduce) {
