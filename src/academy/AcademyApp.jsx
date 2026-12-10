@@ -9,6 +9,9 @@ import LangToggle from '../components/LangToggle'
 import { scramble } from '../fx/scramble'
 import { useCopy, useLang } from '../i18n'
 
+// El portal demo (/academy/app/) solo existe en dev o en el build interno.
+const PORTAL_DEMO = import.meta.env.DEV || import.meta.env.VITE_PORTAL_DEMO === '1'
+
 let hasRegisteredScrollTrigger = false
 
 function ensureScrollTrigger() {
@@ -405,7 +408,7 @@ export default function AcademyApp() {
         </a>
         <div className="nav-links">
           <a href="/">{t.navBack}</a>
-          <a href="/academy/app/">{t.navPortal}</a>
+          {PORTAL_DEMO && <a href="/academy/app/">{t.navPortal}</a>}
           <LangToggle className="nav-lang" />
           <a className="nav-cta" href="#anotarse">
             {t.navCta}

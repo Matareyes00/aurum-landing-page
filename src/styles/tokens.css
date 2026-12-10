@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Aurum — design tokens (Fase 2)
+   Fuente única para la landing, la Academy y el portal. Reglas en DESIGN.md.
+   Todo color/tamaño nuevo sale de acá: nada de hex ni px sueltos en las vistas.
+   Contrastes verificados (WCAG 2.1 AA) sobre --surface-0…3; ver DESIGN.md §Color.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- Tipografía: Inter (todo) + JetBrains Mono (datos) ---------- */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Escala modular 1.25 (base 16px). Nada por debajo de 12px. */
+  --text-xs: 0.75rem;    /* 12 — metadatos, timestamps (mono) */
+  --text-sm: 0.875rem;   /* 14 — UI densa, tablas, labels */
+  --text-md: 1rem;       /* 16 — cuerpo */
+  --text-lg: 1.25rem;    /* 20 — lead, títulos de card */
+  --text-xl: 1.5625rem;  /* 25 — h3 */
+  --text-2xl: 1.953rem;  /* 31 — h2 */
+  --text-3xl: 2.441rem;  /* 39 — h1 de vista */
+  --text-display: clamp(2.441rem, 5vw + 1rem, 3.815rem); /* 39→61 — hero */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --leading-tight: 1.15;  /* display y títulos */
+  --leading-snug: 1.35;   /* UI, labels */
+  --leading-normal: 1.6;  /* cuerpo */
+
+  --tracking-tight: -0.02em; /* títulos ≥ --text-xl */
+  --tracking-normal: 0;
+  --tracking-caps: 0.08em;   /* eyebrows en mayúsculas */
+
+  /* ---------- Color: identidad ---------- */
+  --black: #070503;
+  --ivory: #f1e9da;
+  --gold: #d4a94e;
+  --gold-hi: #f6e2a0;
+  --gold-deep: #8a6420;
+
+  /* Superficies (neutros cálidos, de fondo a elevado) */
+  --surface-0: #070503;  /* fondo de página */
+  --surface-1: #110d09;  /* cards, paneles */
+  --surface-2: #1a1510;  /* inputs, filas hover, elevado */
+  --surface-3: #26201a;  /* modal, popover, hover de botón secundario */
+
+  /* Texto */
+  --text-primary: #f1e9da;   /* 16.9:1 sobre surface-0 */
+  --text-secondary: #b7aa97; /* 7.1:1 sobre surface-3 */
+  --text-muted: #968b7b;     /* 4.8:1 sobre surface-3: mínimo AA para texto */
+  --text-disabled: #6b6152;  /* solo para controles deshabilitados (exentos de AA) */
+  --text-on-accent: #070503; /* sobre gold, gold-hi o colores funcionales */
+
+  /* Bordes */
+  --border-subtle: #2a231b;  /* divisores decorativos */
+  --border-default: #3a3127; /* contorno de cards */
+  --border-strong: #86775f;  /* controles de formulario: ≥3:1 (WCAG 1.4.11) */
+  --border-accent: var(--gold);
+
+  /* Funcionales. Cada uno tiene color de texto/ícono y un tinte de fondo. */
+  --success: #8fbf87;
+  --success-bg: #23261b;
+  --warning: #eb9a54;
+  --warning-bg: #302114;
+  --error: #ef7a6c;
+  --error-bg: #301c17;
+  --info: #8db4dc;
+  --info-bg: #222427;
+  --accent-bg: #2c2313; /* tinte dorado (seleccionado, tag activo) */
+
+  /* Severidad de QC → color funcional */
+  --severity-major: var(--error);
+  --severity-major-bg: var(--error-bg);
+  --severity-minor: var(--warning);
+  --severity-minor-bg: var(--warning-bg);
+  --severity-pass: var(--success);
+  --severity-pass-bg: var(--success-bg);
+  --severity-note: var(--info);
+  --severity-note-bg: var(--info-bg);
+
+  /* ---------- Espaciado: escala de 4 ---------- */
+  --space-0: 0;
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem;  /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem;    /* 16 */
+  --space-5: 1.5rem;  /* 24 */
+  --space-6: 2rem;    /* 32 */
+  --space-7: 3rem;    /* 48 */
+  --space-8: 4rem;    /* 64 */
+  --space-9: 6rem;    /* 96 — entre secciones de la landing */
+
+  /* ---------- Radios ---------- */
+  --radius-sm: 4px;    /* tags, badges, inputs */
+  --radius-md: 8px;    /* botones, cards */
+  --radius-lg: 12px;   /* modales */
+  --radius-full: 999px;/* pills, avatar, barra de progreso */
+
+  /* ---------- Bordes ---------- */
+  --border-width: 1px;
+  --border-width-focus: 2px;
+
+  /* ---------- Sombras (sobrias; la elevación es sobre todo de superficie) ---------- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
+  --focus-ring: 0 0 0 var(--border-width-focus) var(--surface-0), 0 0 0 4px var(--gold);
+
+  /* ---------- Motion: corto y funcional ---------- */
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;  /* hover, focus */
+  --duration-base: 220ms;  /* aparición de elementos */
+  --duration-slow: 360ms;  /* modales, paneles */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* ---------- Capas ---------- */
+  --z-base: 0;
+  --z-sticky: 100;
+  --z-overlay: 900;
+  --z-modal: 1000;
+  --z-toast: 1100;
+
+  /* ---------- Layout ---------- */
+  --container-max: 72rem;
+  --container-text: 42rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

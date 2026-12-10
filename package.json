@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "verify:ident": "npm run build && node scripts/run-ident-verification.mjs",
-    "verify:academy": "npm run build && node scripts/run-academy-verification.mjs"
+    "verify:academy": "npm run build:demo && node scripts/run-academy-verification.mjs",
+    "build:demo": "vite build --mode demo",
+    "preview:demo": "npm run build:demo && vite preview"
   },
   "dependencies": {
     "gsap": "^3.12.5",
