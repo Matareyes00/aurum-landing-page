@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useAuth } from './auth'
 import { useRoute } from './router'
-import CursorFrame from '../../fx/CursorFrame'
 import Login from './components/Login'
 import Shell from './components/Shell'
 import HomeView from './components/HomeView'
@@ -41,7 +40,6 @@ export default function PortalApp() {
   if (!user) {
     return (
       <>
-        <CursorFrame reduced={prefersReduced} />
         <div className="cursor-light portal-cursor-light" ref={lightRef} />
         <Login />
       </>
@@ -80,7 +78,6 @@ export default function PortalApp() {
 
   return (
     <>
-      <CursorFrame reduced={prefersReduced} />
       <div className="cursor-light portal-cursor-light" ref={lightRef} />
       <Shell user={user}>
         <div className="portal-route" key={`${route.name}:${route.id || ''}`}>{view}</div>

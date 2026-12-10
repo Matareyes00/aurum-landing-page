@@ -1,12 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
-import CursorFrame from '../fx/CursorFrame'
-import Dust from '../fx/Dust'
 import Footer from '../components/Footer'
 import LangToggle from '../components/LangToggle'
-import { scramble } from '../fx/scramble'
 import { useCopy, useLang } from '../i18n'
 
 // El portal demo (/academy/app/) solo existe en dev o en el build interno.
@@ -216,88 +212,26 @@ const COPY = {
 }
 
 export default function AcademyApp() {
-  const lightRef = useRef(null)
-  const lenisRef = useRef(null)
-  const [gatesDone, setGatesDone] = useState(prefersReduced)
   const [form, setForm] = useState({ nombre: '', email: '', rol: '', website: '' })
   const lang = useLang()
   const t = useCopy(COPY)
 
   useEffect(() => {
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
-    if (!window.location.hash) window.scrollTo(0, 0)
     if (prefersReduced) return
     ensureScrollTrigger()
-
-    const lenis = new Lenis({ lerp: 0.09, smoothWheel: true })
-    lenisRef.current = lenis
-    lenis.on('scroll', ScrollTrigger.update)
-    const raf = (time) => lenis.raf(time * 1000)
-    gsap.ticker.add(raf)
-    gsap.ticker.lagSmoothing(0)
-
-    const onAnchorClick = (e) => {
-      const link = e.target.closest('a[href^="#"]')
-      if (!link) return
-      const id = link.getAttribute('href').slice(1)
-      const target = id && document.getElementById(id)
-      if (!target) return
-      e.preventDefault()
-      lenis.scrollTo(target, { offset: 0, duration: 1.6 })
-    }
-    document.addEventListener('click', onAnchorClick)
     document.fonts?.ready.then(() => ScrollTrigger.refresh())
-
-    return () => {
-      document.removeEventListener('click', onAnchorClick)
-      gsap.ticker.remove(raf)
-      lenis.destroy()
-    }
   }, [])
 
-  useEffect(() => {
-    if (prefersReduced) return
-    if (!window.matchMedia('(pointer: fine)').matches) return
-    const light = lightRef.current
-    let tx = window.innerWidth / 2
-    let ty = window.innerHeight / 2
-    let cx = tx
-    let cy = ty
-    let raf
-    const loop = () => {
-      cx += (tx - cx) * 0.08
-      cy += (ty - cy) * 0.08
-      light.style.setProperty('--mx', `${cx}px`)
-      light.style.setProperty('--my', `${cy}px`)
-      raf = requestAnimationFrame(loop)
-    }
-    const onMove = (e) => {
-      tx = e.clientX
-      ty = e.clientY
-      light.classList.add('is-on')
-    }
-    window.addEventListener('pointermove', onMove, { passive: true })
-    raf = requestAnimationFrame(loop)
-    return () => {
-      window.removeEventListener('pointermove', onMove)
-      cancelAnimationFrame(raf)
-    }
-  }, [])
 
   useLayoutEffect(() => {
     if (prefersReduced) return
     ensureScrollTrigger()
     const ctx = gsap.context(() => {
       gsap
-        .timeline({ onComplete: () => setGatesDone(true) })
-        .to('.acad-gate--top', { scaleY: 0, duration: 1.1, ease: 'power4.inOut', delay: 0.25 })
-        .to('.acad-gate--bottom', { scaleY: 0, duration: 1.1, ease: 'power4.inOut' }, '<')
-
-      gsap
-        .timeline({ delay: 0.55 })
+        .timeline({ delay: 0.1 })
         .from('.acad-soon', { autoAlpha: 0, y: 14, duration: 0.8, ease: 'power2.out' })
-        .from('.acad-title-word', { autoAlpha: 0, scale: 1.05, filter: 'blur(9px)', duration: 1.3, ease: 'power3.out' }, '-=0.4')
-        .from('.acad-title-academy', { autoAlpha: 0, letterSpacing: '0.9em', duration: 1.2, ease: 'power3.out' }, '-=0.9')
+        .from('.acad-title-word', { autoAlpha: 0, duration: 0.6, ease: 'power2.out' }, '-=0.4')
+        .from('.acad-title-academy', { autoAlpha: 0, duration: 0.6, ease: 'power2.out' }, '-=0.4')
         .from('.acad-hero h1 .line-inner', { yPercent: 115, duration: 1.2, ease: 'power4.out', stagger: 0.13 }, '-=0.7')
         .from('.acad-hero-sub', { autoAlpha: 0, y: 18, duration: 0.9, ease: 'power2.out' }, '-=0.5')
         .from('.acad-keyline', { autoAlpha: 0, duration: 0.8 }, '-=0.4')
@@ -341,15 +275,6 @@ export default function AcademyApp() {
         }
       )
 
-      const triggers = gsap.utils.toArray('.scene-name').map((el) =>
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 85%',
-          once: true,
-          onEnter: () => scramble(el),
-        })
-      )
-      return () => triggers.forEach((t) => t.kill())
     })
     return () => ctx.revert()
   }, [])
@@ -390,21 +315,11 @@ export default function AcademyApp() {
 
   return (
     <div className="page acad-page">
-      {!gatesDone && (
-        <div className="acad-gates" aria-hidden="true">
-          <div className="acad-gate acad-gate--top" />
-          <div className="acad-gate acad-gate--bottom" />
-        </div>
-      )}
-      <CursorFrame reduced={prefersReduced} />
-      <div className="cursor-light" ref={lightRef} />
-      <div className="vignette" />
-      <div className="grain" />
 
       <nav className="nav is-visible is-scrolled acad-nav">
         <a className="nav-brand" href="/" aria-label="Aurum Visual">
-          <img src="/symbol-small.png" alt="" />
-          <img className="nav-word" src="/aurum-word.png" alt="AURUM" />
+          <img src="/brand/aurum-symbol.svg" alt="" />
+          <img className="nav-word" src="/brand/aurum-wordmark.svg" alt="AURUM" />
         </a>
         <div className="nav-links">
           <a href="/">{t.navBack}</a>
@@ -423,11 +338,10 @@ export default function AcademyApp() {
             <span className="acad-light acad-light--b" />
             <div className="hero-floor" />
           </div>
-          <Dust reduced={prefersReduced} />
           <div className="container acad-hero-inner">
             <span className="label acad-soon">{t.heroSoon}</span>
             <div className="acad-title">
-              <img className="acad-title-word" src="/aurum-word.png" alt="Aurum" />
+              <img className="acad-title-word" src="/brand/aurum-wordmark.svg" alt="Aurum" />
               <span className="acad-title-academy">ACADEMY</span>
             </div>
             <h1>

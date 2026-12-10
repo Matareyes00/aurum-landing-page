@@ -43,7 +43,7 @@ export default function Login() {
         </span>
         <LangSwitch className="login-lang" />
         <div className="login-brand">
-          <img src="/aurum-word.png" alt="Aurum" className="login-word" />
+          <img src="/brand/aurum-wordmark.svg" alt="Aurum" className="login-word" />
           <span className="login-academy">ACADEMY</span>
         </div>
         <p className="login-eyebrow">{t.eyebrow}</p>

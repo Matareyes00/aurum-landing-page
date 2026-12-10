@@ -241,7 +241,7 @@ export default function Training({ reduced }) {
           <div className="prism-core" aria-hidden="true">
             <span className="prism-beam prism-beam--in" />
             <div className="prism-glass">
-              <img src="/symbol-mid.png" alt="" />
+              <img src="/brand/aurum-symbol.svg" alt="" />
             </div>
             <span className="prism-beam prism-beam--out" />
             <span className="label prism-core-label">{t.labelCore}</span>
@@ -275,7 +275,7 @@ export default function Training({ reduced }) {
           </div>
           <span className="label acta-soon">{t.actaSoon}</span>
           <div className="acta-title">
-            <img className="acta-word" src="/aurum-word.png" alt="Aurum" />
+            <img className="acta-word" src="/brand/aurum-wordmark.svg" alt="Aurum" />
             <span className="acta-academy">ACADEMY</span>
           </div>
           <p className="acta-copy">{t.actaCopy}</p>

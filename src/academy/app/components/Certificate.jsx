@@ -95,10 +95,10 @@ export default function Certificate({ user, course, completedAt, onClose }) {
           <header className="certificate-brand">
             <div className="certificate-lockup">
               <span className="certificate-lockup-symbol" aria-hidden="true">
-                <img src="/symbol-mid.png" alt="" />
+                <img src="/brand/aurum-symbol.svg" alt="" />
               </span>
               <div className="certificate-lockup-copy">
-                <img src="/aurum-word.png" alt="Aurum" />
+                <img src="/brand/aurum-wordmark.svg" alt="Aurum" />
                 <span>Academy</span>
               </div>
             </div>
@@ -147,7 +147,7 @@ export default function Certificate({ user, course, completedAt, onClose }) {
             <div className="certificate-signature">
                 <span>{t.validation}</span>
               <div className="certificate-authority">
-                <img src="/symbol-small.png" alt="" />
+                <img src="/brand/aurum-symbol.svg" alt="" />
                 <div>
                   <strong>Aurum Academy</strong>
                   <small>{t.issuer}</small>

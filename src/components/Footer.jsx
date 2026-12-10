@@ -10,7 +10,7 @@ export default function Footer() {
       <div className="container footer-inner">
         <img
           className="footer-lockup"
-          src="/lockup-footer.png"
+          src="/brand/aurum-lockup.svg"
           alt="Aurum Visual"
         />
         <p className="footer-tag">{t.tag}</p>

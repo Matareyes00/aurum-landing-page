@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Dust from '../fx/Dust'
 import { useCopy } from '../i18n'
 
 const COPY = {
@@ -103,11 +102,10 @@ export default function Hero({ started, reduced }) {
         <div className="hero-beam" />
         <div className="hero-floor" />
       </div>
-      <Dust reduced={reduced} />
       <div className="container hero-inner">
-        <img className="hero-mark" src="/symbol-small.png" alt="" />
+        <img className="hero-mark" src="/brand/aurum-symbol.svg" alt="" />
         <h1 className="hero-brand">
-          <img src="/aurum-word.png" alt="AURUM" />
+          <img src="/brand/aurum-wordmark.svg" alt="AURUM" />
         </h1>
         <p className="hero-descriptor">{copy.descriptor}</p>
         <p className="hero-thesis">

@@ -43,10 +43,10 @@ export default function Shell({ user, children }) {
       <header className="pnav">
         <button className="pnav-brand" type="button" onClick={() => navigate('/')} aria-label={t.brandAria}>
           <span className="pnav-brand-symbol" aria-hidden="true">
-            <img src="/symbol-mid.png" alt="" />
+            <img src="/brand/aurum-symbol.svg" alt="" />
           </span>
           <span className="pnav-brand-word">
-            <img src="/aurum-word.png" alt="AURUM" />
+            <img src="/brand/aurum-wordmark.svg" alt="AURUM" />
             <span className="pnav-brand-divider" aria-hidden="true" />
             <span className="pnav-academy">Academy</span>
           </span>

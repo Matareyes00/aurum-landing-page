@@ -99,8 +99,8 @@ export default function DesignPage() {
     <div className="ds-root">
       <main className="dp">
         <header className="dp-header">
-          <img src="/aurum-word.png" alt="AURUM" />
-          <p>Sistema de diseño · v0.1 · propuesta para aprobación (Fase 2). Reglas en DESIGN.md.</p>
+          <img src="/brand/aurum-lockup.svg" alt="Aurum" />
+          <p>Sistema de diseño · v0.2 · reglas en DESIGN.md.</p>
         </header>
 
 

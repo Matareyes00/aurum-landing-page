@@ -1,7 +1,7 @@
 # Aurum — Sistema de diseño (v0.2, propuesta)
 
-> **Estado:** propuesta de la Fase 2, pendiente de aprobación de JC y Matías.
-> Todavía **no** se migró ninguna página: la landing, `/academy/` y el portal siguen con sus CSS actuales.
+> **Estado:** aprobado por JC el 10/12 y aplicado en lo visual a las tres páginas (landing, `/academy/` y portal): fuentes, colores, tamaños, logo y motion.
+> El **copy y la estructura de escenas** (Fase 3) todavía no cambiaron: siguen hablando de cine.
 > Fuente de verdad de los valores: [`src/styles/tokens.css`](src/styles/tokens.css). Componentes: [`src/ui/`](src/ui/).
 
 ## Cómo verlo
@@ -22,6 +22,17 @@ La página **no** entra al build de producción (`npm run build`, el que corre V
 4. **Accesible por defecto.** AA en todo texto, foco visible en todo control, nada que dependa solo del color, y respeto de `prefers-reduced-motion`.
 
 ---
+
+## 0. Logo
+
+Rediseño limpio, en SVG plano (sin texturas doradas, brillos ni Cinzel):
+
+- **Símbolo** (`public/brand/aurum-symbol.svg`): el mismo concepto del original —dos escuadras de encuadre y un punto en el centro, "lo que se mira de cerca"— redibujado con geometría exacta: grilla de 48, brazos de 7, cortes a 45° y un único color plano.
+- **Wordmark** (`public/brand/aurum-wordmark.svg`): AURUM dibujado a mano con trazo geométrico uniforme, en la familia visual de Inter. No depende de ninguna fuente cargada.
+- **Lockups:** `aurum-lockup.svg` (oscuro: símbolo dorado + palabra marfil) y `aurum-lockup-paper.svg` (papel: símbolo `#7a5716` + palabra tinta).
+- **Favicon:** `public/favicon.svg` (símbolo sobre negro con radio 10). Se mantiene `favicon.png` como respaldo.
+- Reglas: el símbolo va siempre en dorado sólido (o en el color de texto si es monocromo); nada de degradados, sombras ni brillos; tamaño mínimo 16 px el símbolo y 72 px de ancho el lockup; aire alrededor igual al ancho de un brazo.
+- Los PNG viejos (`aurum-word.png`, `symbol-*.png`, `lockup-footer.png`, `aurum-visual-word.png`) quedan en `public/` solo por compatibilidad con `og.png`; ya no se usan en la UI.
 
 ## 1. Auditoría (estado al 10/12)
 
@@ -215,7 +226,14 @@ Decisión propuesta: **se queda**, **se reescribe** o **se elimina**. Nada de es
 - `npm run build:demo` (modo `demo`, `VITE_PORTAL_DEMO=1` en `.env.demo`) los incluye para pruebas internas. `npm run verify:academy` usa este build.
 - `npm run dev` sirve las dos rutas igual que antes.
 
-## 8. Qué tiene que aprobar JC (y Matías) antes de migrar
+## 8. Migración (hecha el 10/12)
+
+- `tokens.css` se importa desde `global.css`; las variables heredadas (`--serif`, `--trajan`, `--mono`, `--muted`, `--hairline`, `--panel-*`, `--ease-cinema`…) ahora apuntan a tokens.
+- Los ~80 hex sueltos se reemplazaron por el token más cercano; las tipografías bajo 12 px pasaron a `--text-xs`; el tracking mayor a 0.12em pasó a `--tracking-caps`; sin cursivas; degradados dorados planos.
+- Se sacaron de la UI: intro (Ident), cortina de la Academy, HUD, riel de scroll, letterbox, dust, light sweep, cursor, luz de cursor, viñeta, grano, scramble y smooth-scroll (Lenis). Los componentes de `src/fx/`, `Ident`, `Hud` y `ScrollRail` quedan en el repo sin usar hasta la Fase 3.
+- Pendiente: los `rgba()` sueltos (glows y bordes translúcidos) y pasar las vistas a los componentes de `src/ui/` a medida que se reescriben en las Fases 3 y 4.
+
+## 9. Decisiones aprobadas (10/12)
 
 1. **Tipografía:** Inter + JetBrains Mono; Cinzel solo como imagen del logo. Titulares grandes en peso 500 y mono para etiquetas y datos.
 2. **Paleta:** los hex de superficies y los cuatro funcionales, en especial warning naranja para Minor y error coral para Major.

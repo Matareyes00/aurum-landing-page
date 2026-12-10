@@ -20,8 +20,8 @@ export default function Nav({ visible }) {
   return (
     <nav className={`nav ${visible ? 'is-visible' : ''} ${scrolled ? 'is-scrolled' : ''}`}>
       <a className="nav-brand" href="#top" aria-label="Aurum Visual">
-        <img src="/symbol-small.png" alt="" />
-        <img className="nav-word" src="/aurum-word.png" alt="AURUM" />
+        <img src="/brand/aurum-symbol.svg" alt="" />
+        <img className="nav-word" src="/brand/aurum-wordmark.svg" alt="AURUM" />
       </a>
       <div className="nav-links">
         <a href="#trabajo">{copy.work}</a>

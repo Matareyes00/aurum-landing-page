@@ -107,7 +107,7 @@ export default function Ident({ onReveal, onDone, reduced }) {
         <span className="count-num count-num--1">1</span>
       </div>
       <div className="ident-core">
-        <img className="ident-symbol" src="/symbol-small.png" alt="" />
+        <img className="ident-symbol" src="/brand/aurum-symbol.svg" alt="" />
         <img className="ident-word" src="/aurum-visual-word.png" alt="Aurum Visual" />
         <div className="ident-sub">{presents}</div>
       </div>
