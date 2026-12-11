@@ -1,12 +1,34 @@
 import { useEffect, useState } from 'react'
 import { Card, SegmentTimeline, SeverityBadge, Stepper, Table, Tag } from './ui'
+import { BookCall } from './forms/BookCall'
+import { LeadForm } from './forms/LeadForm'
+import { CONTACT_EMAIL as CONTACT } from './forms/submitLead'
 
 /* Landing (Fase 3). English only, built with the design system (src/ui + tokens).
    One page, two audiences: AI teams (QC service) and reviewers (Academy).
    Rule: never name an employer, a client or a lab. */
 
-const CONTACT = 'hello@aurumvisual.com'
-const PILOT_MAIL = `mailto:${CONTACT}?subject=${encodeURIComponent('Pilot request')}`
+const PILOT_HREF = '#pilot'
+
+const PILOT_FIELDS = [
+  { name: 'name', label: 'Name', required: true, autoComplete: 'name', placeholder: 'Your name' },
+  { name: 'email', label: 'Work email', type: 'email', required: true, autoComplete: 'email', placeholder: 'you@company.com' },
+  { name: 'company', label: 'Company', required: true, autoComplete: 'organization', placeholder: 'Company or lab' },
+  {
+    name: 'data',
+    label: 'Data type',
+    type: 'select',
+    hint: 'Optional',
+    placeholder: 'Choose one',
+    options: [
+      { value: 'egocentric', label: 'Egocentric or robotics video' },
+      { value: 'annotation', label: 'Video annotation or captions' },
+      { value: 'genvideo', label: 'Generative video' },
+      { value: 'evals', label: 'Evals' },
+      { value: 'other', label: 'Something else' },
+    ],
+  },
+]
 
 const NAV = [
   { href: '#teams', label: 'For AI teams' },
@@ -49,7 +71,7 @@ const DOMAINS = [
 const METHOD = [
   { id: 'checks', label: 'Checks', body: 'Automated passes catch what is cheap to catch: gaps, overlaps, missing fields, out-of-range timestamps.' },
   { id: 'flags', label: 'Flags', body: 'Every suspect segment gets a typed flag from your taxonomy and a proposed severity.' },
-  { id: 'review', label: 'Human review', body: 'Calibrated reviewers confirm, fix or reject each flag, and write down why.' },
+  { id: 'review', label: 'Human review', body: 'Human reviewers confirm, fix or reject each flag, and write down why.' },
   { id: 'report', label: 'Report', body: 'Findings by severity, examples, agreement with the gold set and what to fix upstream.' },
 ]
 
@@ -69,8 +91,8 @@ const TRACKS = [
 
 const COHORT = [
   { id: 'apply', label: 'Apply', hint: 'Short form and entry test' },
-  { id: 'calibrate', label: 'Calibrate', hint: 'Paid, against a gold set' },
-  { id: 'review', label: 'Review', hint: 'Real tasks, real feedback' },
+  { id: 'calibrate', label: 'Calibrate', hint: 'Against a gold set' },
+  { id: 'review', label: 'Review', hint: 'Practice tasks, written feedback' },
   { id: 'certify', label: 'Get certified', hint: 'QC Reviewer L1' },
 ]
 
@@ -153,7 +175,7 @@ export default function App() {
                 {item.label}
               </a>
             ))}
-            <a className="ds-btn ds-btn--primary ds-btn--sm" href={PILOT_MAIL}>
+            <a className="ds-btn ds-btn--primary ds-btn--sm" href={PILOT_HREF}>
               Request a pilot
             </a>
           </div>
@@ -171,9 +193,10 @@ export default function App() {
                 step and catch the Major issues before they reach your model.
               </p>
               <div className="lp-actions">
-                <a className="ds-btn ds-btn--primary ds-btn--lg" href={PILOT_MAIL}>
+                <a className="ds-btn ds-btn--primary ds-btn--lg" href={PILOT_HREF}>
                   Request a free pilot
                 </a>
+                <BookCall size="lg" subject="Aurum — book a call (AI team)" />
                 <a className="ds-btn ds-btn--ghost ds-btn--lg" href="#sample">
                   See a sample report →
                 </a>
@@ -192,7 +215,7 @@ export default function App() {
           id="teams"
           eyebrow="For AI teams"
           title="What we review."
-          intro="Automated annotation scales, and so do its mistakes. We put calibrated human reviewers on top of your pipeline, in the domains where judgment matters."
+          intro="Automated annotation scales, and so do its mistakes. We put human review on top of your pipeline, in the domains where judgment matters."
         >
           <div className="lp-grid lp-grid--4">
             {DOMAINS.map((d) => (
@@ -228,14 +251,14 @@ export default function App() {
           id="sample"
           eyebrow="Sample report"
           title="What you get back."
-          intro="Every finding is typed, timed and graded. Illustrative, anonymized excerpt."
+          intro="Every finding is typed, timed and graded. Illustrative example, not client data."
         >
           <div className="ds-root lp-paper" data-theme="paper">
             <div className="lp-paper-head">
               <div>
-                <p className="ds-eyebrow">QC report · pilot batch</p>
+                <p className="ds-eyebrow">QC report · example</p>
                 <h3 className="ds-h2">Findings by severity</h3>
-                <p className="ds-meta">120 clips · 3 reviewers · gold set agreement 0.91</p>
+                <p className="ds-meta">Example data · not a client project</p>
               </div>
               <div className="lp-actions">
                 <SeverityBadge level="major" count={9} />
@@ -244,7 +267,7 @@ export default function App() {
               </div>
             </div>
             <Table
-              caption="Excerpt · 5 of 40 findings"
+              caption="Example findings"
               columns={[
                 { key: 'id', header: 'ID', mono: true },
                 { key: 'clip', header: 'Clip', mono: true },
@@ -257,9 +280,12 @@ export default function App() {
           </div>
           <div className="lp-cta-row">
             <p>Send us a batch. We return a report like this one, free, so you can judge the work.</p>
-            <a className="ds-btn ds-btn--primary ds-btn--md" href={PILOT_MAIL}>
-              Request a free pilot
-            </a>
+            <div className="lp-actions">
+              <a className="ds-btn ds-btn--primary ds-btn--md" href={PILOT_HREF}>
+                Request a free pilot
+              </a>
+              <BookCall subject="Aurum — book a call (AI team)" />
+            </div>
           </div>
         </Section>
 
@@ -267,7 +293,7 @@ export default function App() {
           id="academy"
           eyebrow="Join the Academy"
           title="Learn to review AI training data."
-          intro="Aurum Academy trains reviewers in small cohorts. You learn the guidelines and error taxonomies, calibrate against a gold set, and get certified to work on real projects."
+          intro="Aurum Academy trains reviewers in small cohorts. You learn the guidelines and error taxonomies, calibrate against a gold set, and earn a certificate that shows your score."
         >
           <div className="lp-grid lp-grid--3">
             {TRACKS.map((t) => (
@@ -282,7 +308,7 @@ export default function App() {
             <Stepper steps={COHORT} current={0} label="How the cohort works" />
           </div>
           <div className="lp-cta-row">
-            <p>Calibration is paid. Rates are published before you commit.</p>
+            <p>The courses are free. Rates for any paid work are shared with every applicant before they start.</p>
             <div className="lp-actions">
               <a className="ds-btn ds-btn--primary ds-btn--md" href="/academy/">
                 Apply to the next cohort
@@ -293,7 +319,7 @@ export default function App() {
 
         <Section id="about" eyebrow="About" title="A small, senior team.">
           <div className="lp-about">
-            <p className="lp-about-lead">We&apos;ve built and run large human data programs for leading AI labs.</p>
+            <p className="lp-about-lead">Our background is in running human data programs for AI models.</p>
             <p className="lp-card-body">
               Aurum brings that experience to teams that need human judgment on their data without building a
               review operation from scratch: clear guidelines, calibrated reviewers, gold sets, and reports written
@@ -302,19 +328,30 @@ export default function App() {
           </div>
         </Section>
 
-        <section className="lp-final" aria-labelledby="final-title">
-          <div className="lp-container lp-final-inner">
-            <h2 className="ds-h1" id="final-title">
-              Have data you don&apos;t fully trust?
-            </h2>
-            <div className="lp-actions">
-              <a className="ds-btn ds-btn--primary ds-btn--lg" href={PILOT_MAIL}>
-                Request a free pilot
-              </a>
-              <a className="ds-btn ds-btn--ghost ds-btn--lg" href={`mailto:${CONTACT}`}>
-                {CONTACT}
-              </a>
+        <section className="lp-final" id="pilot" aria-labelledby="pilot-title">
+          <div className="lp-container lp-pilot">
+            <div className="lp-pilot-copy">
+              <p className="ds-eyebrow">Free pilot</p>
+              <h2 className="ds-h1" id="pilot-title">
+                Have data you don&apos;t fully trust?
+              </h2>
+              <p className="ds-lead">Send us a small batch. We review it and return a report you can act on.</p>
+              <ul className="lp-pilot-list">
+                <li>A small batch of your clips. We sign an NDA first if you need one.</li>
+                <li>Findings typed with your taxonomy and graded Major or Minor.</li>
+                <li>No cost and no commitment for the pilot.</li>
+              </ul>
             </div>
+            <Card className="lp-pilot-card">
+              <LeadForm
+                kind="pilot-request"
+                subject="Pilot request"
+                fields={PILOT_FIELDS}
+                submitLabel="Request a free pilot"
+                successTitle="Request received."
+                successBody="Thank you. We will reply by email to scope the pilot."
+              />
+            </Card>
           </div>
         </section>
       </main>

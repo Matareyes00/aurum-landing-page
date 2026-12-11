@@ -100,17 +100,6 @@ button, input, select, textarea {
   box-shadow: 0 0 42px rgba(212, 169, 78, 0.28);
 }
 
-.btn--ghost {
-  background: transparent;
-  border: 1px solid var(--hairline);
-  color: var(--gold);
-}
-
-.btn--ghost:hover {
-  border-color: var(--gold);
-  color: var(--gold-hi);
-}
-
 @media (max-width: 560px) {
   .form { grid-template-columns: 1fr;
   }

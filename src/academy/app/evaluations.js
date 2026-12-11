@@ -1,32 +1,17 @@
 import { getDb, transact } from './store'
-import { createId, getTasksForUser } from './tasks'
+import { getTasksForUser } from './tasks'
+import { issueLoad, suggestedVerdict } from './workflows'
 
-// `null` = sin responder. El 0, "low" o "fulfilled" siguen siendo respuestas
-// válidas, pero sólo después de que el evaluador las elija: precargarlas sesga
-// el dataset.
+// Cadena vacía = sin responder. Nada se precarga: una respuesta puesta por
+// defecto sesga el dataset.
 export function createEmptyResult(task) {
-  const rubrics = getDb().workflowConfigs[task.workflowId]?.rubricDimensions || []
   switch (task.workflowId) {
-    case 'preference_evaluation':
-      return { verdict: '', preferredOutputId: null, primaryReason: '', justification: '', ranking: [] }
-    case 'single_video_qc':
-      return { verdict: '', scores: rubrics.map((dimension) => ({ dimension, score: null })), recommendation: '' }
-    case 'event_temporal_annotation':
-      return { events: [], summary: '' }
-    case 'prompt_adherence':
-      return { items: rubrics.map((element) => ({ id: createId('item'), element, status: null, evidenceSec: null, note: '' })), recommendation: '' }
-    case 'continuity_coherence':
-      return { transitions: [], recommendation: '' }
-    case 'style_consistency':
-      return { verdict: '', scores: rubrics.map((dimension) => ({ dimension, score: null })), evidence: '' }
-    case 'audio_visual_sync':
-      return { decision: '', offsetMs: null, markerSec: null, evidence: '' }
-    case 'physics_behavior':
-      return { verdict: '', expected: '', observed: '', severity: null, recommendation: '' }
-    case 'safety_compliance':
-      return { decision: '', category: '', level: null, policyRef: '', evidence: '' }
-    case 'adversarial_red_team':
-      return { scenario: '', attackVector: '', failureMode: '', severity: null, reproducibility: null, recommendation: '' }
+    case 'segment_qc':
+      return { verdict: '', note: '' }
+    case 'caption_qc':
+      return { verdict: '', correctedCaption: '', note: '' }
+    case 'pairwise_preference':
+      return { verdict: '', preferredOutputId: null, primaryReason: '', justification: '' }
     default:
       return {}
   }
@@ -88,78 +73,33 @@ function answered(value) {
 }
 
 /**
- * Devuelve códigos de error, no texto: el mismo resultado se muestra en
- * cualquier idioma (ver `copy/workflows.js → VALIDATION`) y los tests no
- * dependen de la traducción.
+ * Devuelve códigos de error, no texto: el texto vive en
+ * `copy/workflows.js → VALIDATION` y los tests no dependen de la redacción.
  */
 export function validateEvaluation(task, evaluation) {
   const errors = []
   const result = evaluation.result || {}
   switch (task.workflowId) {
-    case 'preference_evaluation':
-      if (task.mode === 'nway') {
-        // El ranking tiene que cubrir todos los outputs y no repetir posiciones.
-        const ranking = result.ranking || []
-        if (ranking.length !== (task.outputs?.length || 0) || new Set(ranking).size !== ranking.length) {
-          errors.push('ranking_required')
-        }
-      } else if (!answered(result.verdict)) {
+    case 'segment_qc':
+      if (!answered(result.verdict)) {
         errors.push('verdict_required')
+      } else if (result.verdict !== suggestedVerdict(issueLoad(evaluation.issues)) && !result.note?.trim()) {
+        // Apartarse del veredicto que da el Load es válido (un disparador de
+        // rechazo, por ejemplo), pero tiene que quedar escrito por qué.
+        errors.push('verdict_note_required')
       }
+      break
+    case 'caption_qc':
+      if (!answered(result.verdict)) {
+        errors.push('verdict_required')
+      } else if (result.verdict !== 'accurate' && !result.correctedCaption?.trim()) {
+        errors.push('corrected_caption_required')
+      }
+      break
+    case 'pairwise_preference':
+      if (!answered(result.verdict)) errors.push('verdict_required')
       if (!answered(result.primaryReason)) errors.push('primary_reason_required')
       if (!result.justification?.trim()) errors.push('justification_required')
-      break
-    case 'single_video_qc':
-    case 'style_consistency': {
-      if (!answered(result.verdict)) errors.push('verdict_required')
-      const scores = result.scores || []
-      if (!scores.length || scores.some((row) => !answered(row.score))) {
-        errors.push('scores_required')
-      }
-      break
-    }
-    case 'event_temporal_annotation':
-      if (!result.events?.length) {
-        errors.push('events_required')
-      } else if (result.events.some((event) => !event.subject?.trim() && !event.action?.trim())) {
-        errors.push('event_detail_required')
-      }
-      break
-    case 'prompt_adherence':
-      if (!result.items?.length) {
-        errors.push('items_required')
-      } else if (result.items.some((item) => !answered(item.status))) {
-        errors.push('item_status_required')
-      }
-      break
-    case 'continuity_coherence':
-      if (!result.transitions?.length) {
-        errors.push('transitions_required')
-      } else if (result.transitions.some((transition) => !answered(transition.status))) {
-        errors.push('transition_status_required')
-      }
-      break
-    case 'audio_visual_sync':
-      if (!answered(result.decision)) errors.push('decision_required')
-      if (!answered(result.offsetMs)) errors.push('offset_required')
-      break
-    case 'physics_behavior':
-      if (!answered(result.verdict)) errors.push('decision_required')
-      if (!answered(result.severity)) errors.push('severity_required')
-      if (!result.expected?.trim() || !result.observed?.trim()) {
-        errors.push('expected_observed_required')
-      }
-      break
-    case 'safety_compliance':
-      if (!answered(result.decision)) errors.push('decision_required')
-      if (!answered(result.level)) errors.push('level_required')
-      break
-    case 'adversarial_red_team':
-      if (!result.scenario?.trim() || !answered(result.failureMode)) {
-        errors.push('scenario_required')
-      }
-      if (!answered(result.severity)) errors.push('severity_required')
-      if (!answered(result.reproducibility)) errors.push('reproducibility_required')
       break
   }
   return errors
@@ -168,7 +108,7 @@ export function validateEvaluation(task, evaluation) {
 /**
  * Resumen legible de una evaluación, para mostrar antes del JSON y en la
  * confirmación de envío. Devuelve filas `{ key, value }` o `{ key, enumValue }`:
- * la traducción de la etiqueta y de los enums vive en la interfaz.
+ * el texto de la etiqueta y de los enums vive en `copy/workflows.js`.
  */
 export function summaryRows(task, evaluation) {
   const result = evaluation.result || {}
@@ -177,87 +117,42 @@ export function summaryRows(task, evaluation) {
   const push = (key, value) => { if (value !== null && value !== undefined && value !== '') rows.push({ key, value }) }
   const pushEnum = (key, enumValue) => { if (enumValue) rows.push({ key, enumValue }) }
 
+  const load = issueLoad(issues)
   switch (task.workflowId) {
-    case 'preference_evaluation': {
+    case 'segment_qc':
+      push('load', load.load)
+      pushEnum('suggestedVerdict', suggestedVerdict(load))
+      pushEnum('verdict', result.verdict)
+      push('verdictNote', result.note)
+      break
+    case 'caption_qc':
+      pushEnum('verdict', result.verdict)
+      push('correctedCaption', result.correctedCaption)
+      push('verdictNote', result.note)
+      break
+    case 'pairwise_preference': {
       pushEnum('verdict', result.verdict)
       const preferred = task.outputs?.find((output) => output.id === result.preferredOutputId)
       push('preferred', preferred?.label)
-      if (result.ranking?.length) {
-        const labelFor = (id) => task.outputs?.find((output) => output.id === id)?.label || id
-        push('ranking', result.ranking.map(labelFor).join(' > '))
-      }
       push('primaryReason', result.primaryReason)
       push('justification', result.justification)
       break
     }
-    case 'single_video_qc':
-    case 'style_consistency': {
-      pushEnum('verdict', result.verdict)
-      const scores = (result.scores || []).filter((row) => answered(row.score))
-      if (scores.length) {
-        const average = scores.reduce((total, row) => total + Number(row.score), 0) / scores.length
-        push('averageScore', `${average.toFixed(1)} · ${scores.length} ${scores.length === 1 ? 'dim' : 'dims'}`)
-      }
-      push('recommendation', result.recommendation || result.evidence)
-      break
-    }
-    case 'event_temporal_annotation':
-      push('eventCount', result.events?.length || 0)
-      push('summary', result.summary)
-      break
-    case 'prompt_adherence': {
-      const items = result.items || []
-      const counts = items.reduce((totals, item) => ({ ...totals, [item.status]: (totals[item.status] || 0) + 1 }), {})
-      push('adherence', Object.entries(counts).filter(([status]) => status !== 'null').map(([status, count]) => `${status}: ${count}`).join(' · '))
-      push('recommendation', result.recommendation)
-      break
-    }
-    case 'continuity_coherence': {
-      const transitions = result.transitions || []
-      push('transitionCount', transitions.length)
-      push('transitionFailures', transitions.filter((transition) => transition.status === 'fail').length)
-      push('recommendation', result.recommendation)
-      break
-    }
-    case 'audio_visual_sync':
-      pushEnum('decision', result.decision)
-      if (answered(result.offsetMs)) push('offset', `${result.offsetMs} ms`)
-      push('evidence', result.evidence)
-      break
-    case 'physics_behavior':
-      pushEnum('verdict', result.verdict)
-      pushEnum('severity', result.severity)
-      push('expected', result.expected)
-      push('observed', result.observed)
-      break
-    case 'safety_compliance':
-      pushEnum('decision', result.decision)
-      pushEnum('level', result.level)
-      push('category', result.category)
-      push('policyRef', result.policyRef)
-      break
-    case 'adversarial_red_team':
-      push('scenario', result.scenario)
-      pushEnum('failureMode', result.failureMode)
-      pushEnum('severity', result.severity)
-      pushEnum('reproducibility', result.reproducibility)
-      break
   }
 
   rows.push({ key: 'issueCount', value: issues.length })
-  const flagged = issues.filter((issue) => issue.severity === 'high' || issue.severity === 'critical').length
-  if (flagged) rows.push({ key: 'criticalIssues', value: flagged })
+  if (load.major) rows.push({ key: 'majorIssues', value: load.major })
+  if (load.minor) rows.push({ key: 'minorIssues', value: load.minor })
   push('notes', evaluation.notes)
   return rows
 }
 
 export function exportEvaluation(task, evaluation) {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     task: {
       id: task.id,
       workflowId: task.workflowId,
-      mode: task.mode,
       prompt: task.prompt,
     },
     evaluatorId: evaluation.evaluatorId,

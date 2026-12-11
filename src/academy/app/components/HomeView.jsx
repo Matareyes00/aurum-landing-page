@@ -1,12 +1,6 @@
 import { navigate } from '../router'
-import {
-  useDb,
-  COURSES,
-  courseById,
-  getAssignments,
-  getProgress,
-  courseCompletion,
-} from '../data'
+import { useDb, coursesForUser, getProgress, courseCompletion } from '../data'
+import { trackById } from '../content'
 import CourseCard from './CourseCard'
 import { StatPill, Eyebrow } from './ui'
 import { IconArrowRight, IconShield } from '../icons'
@@ -20,8 +14,7 @@ export default function HomeView({ user }) {
   const isAdmin = user.role === 'admin'
   const firstName = user.name.split(' ')[0]
 
-  const assignedIds = getAssignments(user.id)
-  const courses = isAdmin ? COURSES : assignedIds.map(courseById).filter(Boolean)
+  const courses = coursesForUser(user)
 
   const withProgress = courses.map((course) => {
     const comp = courseCompletion(user.id, course.id)
@@ -59,7 +52,7 @@ export default function HomeView({ user }) {
           <div className="home-resume-info">
             <Eyebrow>{resume.started ? t.resumeStarted : t.resumeNew}</Eyebrow>
             <h2>{resume.course.title}</h2>
-            <p>{resume.course.subtitle} · {resume.done}/{resume.total} {t.modules}</p>
+            <p>{trackById(resume.course.trackId).title} · {resume.done}/{resume.total} {t.modules}</p>
           </div>
           <button className="btn btn--gold" type="button" onClick={() => navigate(`/curso/${resume.course.id}`)}>
             {resume.started ? t.continue : t.start} <IconArrowRight size={15} />
@@ -70,10 +63,10 @@ export default function HomeView({ user }) {
       <section className="home-workflows-band">
         <div>
           <Eyebrow>{isAdmin ? t.opsEyebrow : t.deskEyebrow}</Eyebrow>
-          <h2>{isAdmin ? `${workflowTasks.length} ${t.activeTasks}` : `${pendingTasks.length} ${t.pendingWorkflows}`}</h2>
+          <h2>{isAdmin ? `${workflowTasks.length} ${t.activeTasks}` : `${pendingTasks.length} ${t.pendingTasks}`}</h2>
           <p>{isAdmin ? t.opsLede : t.deskLede}</p>
         </div>
-        <button className="wf-btn wf-btn--gold" type="button" onClick={() => navigate(isAdmin ? '/admin/tasks' : '/workflows')}>{isAdmin ? t.manageTasks : t.openWorkflows} <IconArrowRight size={15} /></button>
+        <button className="wf-btn wf-btn--gold" type="button" onClick={() => navigate(isAdmin ? '/admin/tasks' : '/workflows')}>{isAdmin ? t.manageTasks : t.openTasks} <IconArrowRight size={15} /></button>
       </section>
 
       <section className="home-courses">
@@ -87,9 +80,9 @@ export default function HomeView({ user }) {
         {withProgress.length === 0 ? (
           <p className="empty-note">{t.emptyCourses}</p>
         ) : (
-          <div className="course-grid">
+          <div className="learn-course-grid">
             {withProgress.slice(0, 3).map((c) => (
-              <CourseCard key={c.course.id} course={c.course} percent={c.percent} completed={c.completed} started={c.started} />
+              <CourseCard key={c.course.id} course={c.course} trackCode={trackById(c.course.trackId).code} percent={c.percent} completed={c.completed} started={c.started} />
             ))}
           </div>
         )}

@@ -5,7 +5,7 @@ export const STAGES = ['context', 'inspection', 'annotation', 'decision', 'revie
 
 /**
  * Estado de cada etapa: `done`, `todo` u `optional`.
- * `optional` es para la anotación, que no bloquea el envío en ningún workflow.
+ * `optional` es para la anotación, que no bloquea el envío en ningún tipo de tarea.
  */
 export function stageStates(task, evaluation, { inspected = false } = {}) {
   const submitted = evaluation.status === 'submitted'

@@ -1,42 +1,35 @@
 import { useEffect, useState } from 'react'
-import { updateProfile, useDb, getAssignments, getProgress, courseById, courseCompletion } from '../data'
-import { Avatar, Field, Eyebrow, ProgressBar } from './ui'
-import { IconCheck, IconStar } from '../icons'
-import Certificate from './Certificate'
+import { updateProfile, useDb, coursesForUser, courseCompletion } from '../data'
+import { Avatar, Field, Eyebrow } from './ui'
+import { ProgressBar, Tag } from '../../../ui'
+import { IconCheck } from '../icons'
 import { PROFILE } from '../copy'
 
 export default function ProfileView({ user }) {
   useDb()
   const t = PROFILE
-  const [form, setForm] = useState({
-    name: user.name,
-    craft: user.craft || '',
-    email: user.email || '',
-    bio: user.bio || '',
-  })
+  const [form, setForm] = useState({ name: user.name, craft: user.craft || '', email: user.email || '', bio: user.bio || '' })
   const [saved, setSaved] = useState(false)
-  const [selectedCertificate, setSelectedCertificate] = useState(null)
 
   useEffect(() => {
     setForm({ name: user.name, craft: user.craft || '', email: user.email || '', bio: user.bio || '' })
   }, [user.id, user.name, user.craft, user.email, user.bio])
 
-  const set = (k) => (e) => {
-    setForm((f) => ({ ...f, [k]: e.target.value }))
+  const set = (key) => (event) => {
+    setForm((current) => ({ ...current, [key]: event.target.value }))
     setSaved(false)
   }
 
-  const save = (e) => {
-    e.preventDefault()
+  const save = (event) => {
+    event.preventDefault()
     updateProfile(user.id, form)
     setSaved(true)
   }
 
   const isAdmin = user.role === 'admin'
-  const assigned = isAdmin ? [] : getAssignments(user.id).map(courseById).filter(Boolean)
-  const certificates = assigned
-    .map((c) => ({ course: c, ...courseCompletion(user.id, c.id), completedAt: getProgress(user.id, c.id).completedAt }))
-    .filter((c) => c.completed)
+  const courses = isAdmin ? [] : coursesForUser(user).map((course) => ({ course, ...courseCompletion(user.id, course.id) }))
+  const completedCount = courses.filter((item) => item.completed).length
+  const quizzesDone = courses.length > 0 && completedCount === courses.length
 
   return (
     <div className="view view--profile">
@@ -48,15 +41,14 @@ export default function ProfileView({ user }) {
         </div>
         {!isAdmin ? (
           <div className="profile-hero-stats" aria-label={t.statsAria}>
-            <span><strong>{assigned.length}</strong> {t.courses}</span>
-            <span><strong>{certificates.length}</strong> {t.certificates}</span>
+            <span><strong>{courses.length}</strong> {t.courses}</span>
+            <span><strong>{completedCount}</strong> {t.completed}</span>
           </div>
         ) : null}
       </header>
 
       <div className="profile-grid">
         <section className="profile-card">
-          <span className="panel-corners" aria-hidden="true"><span /><span /><span /><span /></span>
           <div className="profile-id">
             <Avatar name={form.name} size={72} gold={isAdmin} />
             <div>
@@ -88,62 +80,46 @@ export default function ProfileView({ user }) {
 
         <aside className="profile-side">
           <div className="profile-panel">
-            <span className="panel-corners" aria-hidden="true"><span /><span /><span /><span /></span>
-            <Eyebrow>{t.certificatesTitle}</Eyebrow>
+            <Eyebrow>{t.certificateTitle}</Eyebrow>
             {isAdmin ? (
               <p className="empty-note">{t.adminNoCourses}</p>
-            ) : certificates.length === 0 ? (
-              <p className="empty-note">{t.noCertificates}</p>
             ) : (
-              <ul className="cert-list">
-                {certificates.map((c) => (
-                  <li key={c.course.id}>
-                    <IconStar size={16} />
-                    <div>
-                      <strong>{c.course.title}</strong>
-                      <span>{t.certifiedEvaluator} · {c.course.code}</span>
-                    </div>
-                    <button className="link-btn" type="button" onClick={() => setSelectedCertificate(c)}>
-                      {t.view}
-                    </button>
+              <div className="learn-cert-status">
+                <h3>{t.certificateLevel}</h3>
+                <p>{t.certificateBody}</p>
+                <ul>
+                  <li>
+                    <span>{t.certificateQuizzes}</span>
+                    <Tag tone={quizzesDone ? 'accent' : undefined}>{quizzesDone ? t.doneLabel : t.pending}</Tag>
                   </li>
-                ))}
-              </ul>
+                  <li>
+                    <span>{t.certificateAssessment}</span>
+                    <Tag>{t.pending}</Tag>
+                  </li>
+                </ul>
+                <a className="link-btn" href="/verify/?id=AQS1-C000-00-SMPL">{t.viewSample}</a>
+              </div>
             )}
           </div>
 
           {!isAdmin ? (
             <div className="profile-panel">
-              <span className="panel-corners" aria-hidden="true"><span /><span /><span /><span /></span>
               <Eyebrow>{t.progressTitle}</Eyebrow>
-              {assigned.length === 0 ? (
+              {courses.length === 0 ? (
                 <p className="empty-note">{t.noAssigned}</p>
               ) : (
                 <ul className="progress-list">
-                  {assigned.map((c) => {
-                    const comp = courseCompletion(user.id, c.id)
-                    return (
-                      <li key={c.id}>
-                        <span className="progress-list-title">{c.title}</span>
-                        <ProgressBar percent={comp.percent} />
-                      </li>
-                    )
-                  })}
+                  {courses.map((item) => (
+                    <li key={item.course.id}>
+                      <ProgressBar value={item.percent} label={item.course.title} />
+                    </li>
+                  ))}
                 </ul>
               )}
             </div>
           ) : null}
         </aside>
       </div>
-
-      {selectedCertificate ? (
-        <Certificate
-          user={user}
-          course={selectedCertificate.course}
-          completedAt={selectedCertificate.completedAt}
-          onClose={() => setSelectedCertificate(null)}
-        />
-      ) : null}
     </div>
   )
 }

@@ -90,26 +90,6 @@ export const IconPlay = (p) => (
   </Svg>
 )
 
-export const IconClock = (p) => (
-  <Svg {...p}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3.5 2" />
-  </Svg>
-)
-
-export const IconStar = (p) => (
-  <Svg {...p}>
-    <path d="m12 3 2.6 5.6 6 .8-4.4 4.2 1.1 6L12 17.8 6.7 19.6l1.1-6L3.4 9.4l6-.8z" />
-  </Svg>
-)
-
-export const IconFilm = (p) => (
-  <Svg {...p}>
-    <rect x="3" y="4" width="18" height="16" rx="2" />
-    <path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4" />
-  </Svg>
-)
-
 export const IconEdit = (p) => (
   <Svg {...p}>
     <path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17z" />
@@ -120,14 +100,6 @@ export const IconEdit = (p) => (
 export const IconPlus = (p) => (
   <Svg {...p}>
     <path d="M12 5v14M5 12h14" />
-  </Svg>
-)
-
-export const IconPrint = (p) => (
-  <Svg {...p}>
-    <path d="M6 9V3h12v6" />
-    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-    <path d="M6 14h12v7H6z" />
   </Svg>
 )
 

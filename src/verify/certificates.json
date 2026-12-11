@@ -1,0 +1,15 @@
+[
+  {
+    "id": "AQS1-C000-00-SMPL",
+    "holder": "Sample Holder",
+    "level": "qc-reviewer-l1",
+    "track": "t1",
+    "gold_score": 93,
+    "annotation_score": 81,
+    "assessment": "Guideline G2 (new to the candidate), 6 QC clips + 2 annotation clips",
+    "issued": "2026-12-10",
+    "valid_until": "2027-12-10",
+    "status": "sample",
+    "framework": "AQS-01 v1.0"
+  }
+]

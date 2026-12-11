@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import { DB_V2_KEY, loadAcademyDb, normalizeDb, writeAcademyDb } from './storage'
+import { DB_KEY, loadAcademyDb, normalizeDb, writeAcademyDb } from './storage'
 
 const initial = typeof window === 'undefined'
-  ? { db: normalizeDb(null), error: null, migrated: false }
+  ? { db: normalizeDb(null), error: null }
   : loadAcademyDb()
 
 let db = initial.db
@@ -10,7 +10,6 @@ let storageStatus = {
   state: initial.error ? 'error' : 'saved',
   error: initial.error,
   savedAt: initial.error ? null : Date.now(),
-  migrated: initial.migrated,
 }
 
 const listeners = new Set()
@@ -58,13 +57,13 @@ export function transact(updater) {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
-    if (event.key !== DB_V2_KEY || !event.newValue) return
+    if (event.key !== DB_KEY || !event.newValue) return
     try {
       db = normalizeDb(JSON.parse(event.newValue))
       storageStatus = { ...storageStatus, state: 'saved', error: null, savedAt: Date.now() }
       emit()
     } catch (error) {
-      storageStatus = { ...storageStatus, state: 'error', error: `No se pudo sincronizar: ${error.message}` }
+      storageStatus = { ...storageStatus, state: 'error', error: `Could not sync: ${error.message}` }
       emit()
     }
   })

@@ -23,6 +23,7 @@ export default defineConfig(({ mode }) => {
         input: {
           main: entry('./index.html'),
           academy: entry('./academy/index.html'),
+          verify: entry('./verify/index.html'),
           ...(internal
             ? {
                 academyApp: entry('./academy/app/index.html'),

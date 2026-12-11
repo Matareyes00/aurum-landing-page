@@ -20,31 +20,6 @@ export function Avatar({ name, size = 40, gold = false }) {
   )
 }
 
-export function ProgressBar({ percent = 0, label }) {
-  const p = Math.max(0, Math.min(100, percent))
-  return (
-    <div className="pbar" role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100}>
-      {label ? <span className="pbar-label">{label}</span> : null}
-      <span className="pbar-track">
-        <span className="pbar-fill" style={{ width: `${p}%` }} />
-      </span>
-    </div>
-  )
-}
-
-export function Panel({ className = '', corners = true, children, ...rest }) {
-  return (
-    <div className={`panel ${className}`} {...rest}>
-      {corners ? (
-        <span className="panel-corners" aria-hidden="true">
-          <span /><span /><span /><span />
-        </span>
-      ) : null}
-      {children}
-    </div>
-  )
-}
-
 export function StatPill({ label, value }) {
   return (
     <div className="stat-pill">

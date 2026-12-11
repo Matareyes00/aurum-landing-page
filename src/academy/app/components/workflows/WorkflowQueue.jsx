@@ -4,7 +4,7 @@ import { getTasksForUser } from '../../tasks'
 import { useDb } from '../../store'
 import { workflowById } from '../../workflows'
 import { Eyebrow } from '../ui'
-import { IconArrowRight, IconCheck, IconFilm, IconWorkflow } from '../../icons'
+import { IconArrowRight, IconCheck, IconWorkflow } from '../../icons'
 import { QUEUE } from '../../copy'
 
 export default function WorkflowQueue({ user }) {
@@ -22,7 +22,7 @@ export default function WorkflowQueue({ user }) {
         const evaluation = getEvaluation(task.id, user.id)
         return <button className="task-row" type="button" key={task.id} onClick={() => navigate(`/workflow/${task.id}`)}>
           <span className="task-index">WF{String(workflow.number).padStart(2, '0')}</span>
-          <span className="task-copy"><small>{workflow.title}{task.mode ? ` · ${task.mode.toUpperCase()}` : ''}</small><strong>{task.title}</strong><span>{task.priority}</span></span>
+          <span className="task-copy"><small>{workflow.title}</small><strong>{task.title}</strong><span>{task.priority}</span></span>
           <span className={`task-state ${done ? 'is-done' : evaluation ? 'is-draft' : ''}`}>{done ? <><IconCheck size={14} /> {t.sent}</> : evaluation ? t.draft : t.fresh}</span>
           <IconArrowRight size={17} />
         </button>
@@ -35,6 +35,6 @@ export default function WorkflowQueue({ user }) {
       <div><Eyebrow>{t.eyebrow}</Eyebrow><h1 className="view-title">{t.title}</h1><p className="view-lede">{t.lede}</p></div>
       <div className="queue-meter"><IconWorkflow size={24} /><strong>{pending.length}</strong><span>{t.pending}</span></div>
     </header>
-    {!tasks.length ? <div className="wf-empty-state"><IconFilm size={28} /><h2>{t.emptyTitle}</h2><p>{t.emptyLede}</p></div> : <>{renderGroup(t.inProgress, pending)}{submitted.length ? renderGroup(t.delivered, submitted, true) : null}</>}
+    {!tasks.length ? <div className="wf-empty-state"><IconWorkflow size={28} /><h2>{t.emptyTitle}</h2><p>{t.emptyLede}</p></div> : <>{renderGroup(t.inProgress, pending)}{submitted.length ? renderGroup(t.delivered, submitted, true) : null}</>}
   </div>
 }

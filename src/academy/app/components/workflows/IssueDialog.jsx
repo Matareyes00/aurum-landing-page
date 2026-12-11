@@ -1,12 +1,12 @@
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { createId } from '../../tasks'
 import { IconTarget, IconTrash } from '../../icons'
 import { useFocusTrap } from '../../useFocusTrap'
 import CodexPanel from './CodexPanel'
+import { SEVERITIES } from '../../workflows'
 import { ISSUE_DIALOG, ENUM_LABELS, WORKBENCH } from '../../copy'
 
-const SEVERITIES = ['low', 'medium', 'high', 'critical']
 const CONFIDENCES = ['low', 'medium', 'high']
 
 function clamp(value, min = 0, max = 1) {
@@ -92,7 +92,7 @@ function BBoxEditor({ frameDataUrl, sourceWidth, sourceHeight, frameNumber, fram
 export default function IssueDialog({ context, tags, onClose, onCreate }) {
   const [selectedTag, setSelectedTag] = useState(null)
   const dialogRef = useFocusTrap(true, onClose)
-  // Sin responder: el tag puede sugerir una severidad, pero nunca se precarga.
+  // Sin responder: el código sugiere su severidad por defecto al elegirlo, y el revisor puede cambiarla.
   const [severity, setSeverity] = useState(null)
   const [confidence, setConfidence] = useState(null)
   const t = ISSUE_DIALOG
@@ -105,7 +105,6 @@ export default function IssueDialog({ context, tags, onClose, onCreate }) {
   const fps = context.output.fps || 24
   const frameNumber = Math.round(startSec * fps)
 
-  const filteredTags = useMemo(() => tags, [tags])
   const chooseTag = (tag) => {
     setSelectedTag(tag)
     // La severidad sugerida del Codex sólo se aplica si todavía no se eligió una.
@@ -142,7 +141,7 @@ export default function IssueDialog({ context, tags, onClose, onCreate }) {
           <button type="button" onClick={onClose} aria-label={t.close}>×</button>
         </header>
         <div className="issue-modal-grid">
-          <div className="issue-codex"><CodexPanel tags={filteredTags} selectedId={selectedTag?.id} onSelect={chooseTag} /></div>
+          <div className="issue-codex"><CodexPanel tags={tags} selectedId={selectedTag?.id} onSelect={chooseTag} /></div>
           <div className="issue-fields">
             <div className="wf-field-row">
               <label className="wf-field"><span>{t.start}</span><input type="number" step="0.001" value={startSec} onChange={(event) => setStartSec(event.target.value)} /><small>{t.frame} {frameNumber}</small></label>

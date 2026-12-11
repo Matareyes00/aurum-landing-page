@@ -1,21 +1,16 @@
 import { useMemo, useState } from 'react'
 import { IconSearch } from '../../icons'
-import { CODEX_PANEL, CODEX_TEXT } from '../../copy'
+import { CODEX_PANEL, ENUM_LABELS } from '../../copy'
 
 export default function CodexPanel({ tags, selectedId, onSelect, counts = {} }) {
   const t = CODEX_PANEL
-  const codexText = CODEX_TEXT
   const [query, setQuery] = useState('')
-
-  /** Texto del tag en el idioma activo; si falta, el que quedó guardado. */
-  const textFor = (tag) => codexText[tag.id] ?? [tag.definition, tag.useWhen, tag.doNotUseWhen]
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
     if (!needle) return tags
-    return tags.filter((tag) => [tag.label, tag.category, ...textFor(tag)].some((value) => value?.toLowerCase().includes(needle)))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, tags, codexText])
+    return tags.filter((tag) => [tag.label, tag.category, tag.definition, tag.useWhen, tag.doNotUseWhen].some((value) => value?.toLowerCase().includes(needle)))
+  }, [query, tags])
 
   const groups = useMemo(() => filtered.reduce((result, tag) => {
     result[tag.category] ||= []
@@ -54,10 +49,11 @@ export default function CodexPanel({ tags, selectedId, onSelect, counts = {} }) 
         <div className="codex-detail">
           <span>{selected.category}</span>
           <h3>{selected.label}</h3>
+          {selected.defaultSeverity ? <em className={`codex-severity sev-${selected.defaultSeverity}`}>{t.defaultSeverity} · {ENUM_LABELS[selected.defaultSeverity] || selected.defaultSeverity}</em> : null}
           <dl>
-            <div><dt>{t.definition}</dt><dd>{textFor(selected)[0]}</dd></div>
-            <div><dt>{t.useWhen}</dt><dd>{textFor(selected)[1]}</dd></div>
-            <div><dt>{t.doNotUseWhen}</dt><dd>{textFor(selected)[2]}</dd></div>
+            <div><dt>{t.definition}</dt><dd>{selected.definition}</dd></div>
+            <div><dt>{t.useWhen}</dt><dd>{selected.useWhen}</dd></div>
+            <div><dt>{t.doNotUseWhen}</dt><dd>{selected.doNotUseWhen}</dd></div>
           </dl>
         </div>
       ) : null}

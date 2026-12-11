@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import { Button, Card, Input, Select, Stepper } from '../ui'
+import { Card, Stepper } from '../ui'
+import { LeadForm } from '../forms/LeadForm'
+import { BookCall } from '../forms/BookCall'
+import { CONTACT_EMAIL as CONTACT } from '../forms/submitLead'
 
 /* Academy public page (Fase 3). English only, design system only.
    The demo portal (/academy/app/) exists only in dev or the internal demo build. */
 const PORTAL_DEMO = import.meta.env.DEV || import.meta.env.VITE_PORTAL_DEMO === '1'
-
-const CONTACT = 'hello@aurumvisual.com'
 
 const TRACKS = [
   {
@@ -43,15 +43,19 @@ const FAQ = [
   },
   {
     q: 'Is the program paid?',
-    a: 'The courses are free. Calibration work against the gold set is paid, and rates are published before you commit any time.',
+    a: 'No, and it costs nothing. The courses and the final assessment are free, and they are training, not paid work. Rates for any paid work are shared with every applicant before they start.',
   },
   {
     q: 'What happens after I get certified?',
-    a: 'Certified reviewers can be invited to real QC projects. Certification does not guarantee a fixed amount of work.',
+    a: 'You keep your certificate and your score. If we have paid projects, we invite calibrated reviewers first. We do not promise work.',
   },
   {
     q: 'How much time does it take?',
-    a: 'Plan for a few hours a week over a cohort of two to three weeks. Everything is remote and asynchronous.',
+    a: 'It is part-time over about two weeks, remote and mostly on your own schedule, with live calibration sessions. We send the exact schedule before you start.',
+  },
+  {
+    q: 'Is the certificate an accreditation?',
+    a: 'No. It is assessed under AQS-01, our internal quality framework. No university, government or standards body has reviewed it. It shows your score against our gold set, on a guideline you had not seen before.',
   },
 ]
 
@@ -60,6 +64,13 @@ const BACKGROUND_OPTIONS = [
   { value: 'video', label: 'Video, film or photography' },
   { value: 'research', label: 'Research or engineering' },
   { value: 'other', label: 'Something else' },
+]
+
+const APPLY_FIELDS = [
+  { name: 'name', label: 'Name', required: true, autoComplete: 'name', placeholder: 'Your name' },
+  { name: 'email', label: 'Email', type: 'email', required: true, autoComplete: 'email', placeholder: 'you@example.com' },
+  { name: 'country', label: 'Country', required: true, autoComplete: 'country-name', placeholder: 'Where you live' },
+  { name: 'background', label: 'Background', type: 'select', hint: 'Optional', placeholder: 'Choose one', options: BACKGROUND_OPTIONS },
 ]
 
 function Section({ id, eyebrow, title, intro, children }) {
@@ -76,69 +87,6 @@ function Section({ id, eyebrow, title, intro, children }) {
         {children}
       </div>
     </section>
-  )
-}
-
-function ApplyForm() {
-  const [form, setForm] = useState({ name: '', email: '', background: '', website: '' })
-  const [errors, setErrors] = useState({})
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
-
-  const submit = (e) => {
-    e.preventDefault()
-    if (form.website) return // honeypot: silently drop bot submissions
-    const next = {}
-    if (!form.name.trim()) next.name = 'Enter your name.'
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) next.email = 'Enter a valid email address.'
-    setErrors(next)
-    if (Object.keys(next).length) return
-    const bg = BACKGROUND_OPTIONS.find((o) => o.value === form.background)?.label
-    const body = [`Name: ${form.name.trim()}`, `Email: ${form.email.trim()}`, bg ? `Background: ${bg}` : '']
-      .filter(Boolean)
-      .join('\n')
-    window.location.href = `mailto:${CONTACT}?subject=${encodeURIComponent(
-      'Aurum Academy — cohort application'
-    )}&body=${encodeURIComponent(body)}`
-  }
-
-  return (
-    <form className="acad-form" onSubmit={submit} noValidate>
-      <Input
-        label="Name"
-        required
-        error={errors.name}
-        value={form.name}
-        onChange={set('name')}
-        autoComplete="name"
-        placeholder="Your name"
-      />
-      <Input
-        label="Email"
-        required
-        type="email"
-        error={errors.email}
-        value={form.email}
-        onChange={set('email')}
-        autoComplete="email"
-        placeholder="you@example.com"
-      />
-      <Select
-        label="Background"
-        hint="Optional"
-        placeholder="Choose one"
-        options={BACKGROUND_OPTIONS}
-        value={form.background}
-        onChange={set('background')}
-      />
-      <div className="acad-hp" aria-hidden="true">
-        <label htmlFor="acad-website">Website</label>
-        <input id="acad-website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} />
-      </div>
-      <Button type="submit" variant="primary" size="lg">
-        Apply to the next cohort
-      </Button>
-      <p className="ds-meta">Opens your email app. We write once, when applications open.</p>
-    </form>
   )
 }
 
@@ -178,7 +126,7 @@ export default function AcademyApp() {
               <h1 className="ds-display">Learn to review AI training data.</h1>
               <p className="ds-lead">
                 A cohort-based program for human data quality. Learn the guidelines and error taxonomies AI teams
-                use, calibrate against a gold set, and get certified to work on real projects.
+                use, calibrate against a gold set, and earn a certificate that shows your score.
               </p>
               <div className="lp-actions">
                 <a className="ds-btn ds-btn--primary ds-btn--lg" href="#apply">
@@ -190,8 +138,8 @@ export default function AcademyApp() {
               </div>
               <ul className="lp-proof" aria-label="Program at a glance">
                 <li>Free courses</li>
-                <li>Paid calibration</li>
-                <li>Remote, asynchronous</li>
+                <li>Part-time, about two weeks</li>
+                <li>Remote</li>
               </ul>
             </div>
           </div>
@@ -219,7 +167,7 @@ export default function AcademyApp() {
           id="how"
           eyebrow="How it works"
           title="From first module to certificate."
-          intro="Each course is a short sequence of modules with a quiz. Practice tasks are scored against a gold set, so you always know where you stand."
+          intro="Each course is a short sequence of modules with a quiz. Practice tasks are checked against a gold set and give you feedback; only the final assessment counts."
         >
           <div className="lp-cohort">
             <Stepper steps={PATH} current={0} label="Learning path" />
@@ -230,7 +178,7 @@ export default function AcademyApp() {
           id="certificate"
           eyebrow="First certification"
           title="QC Reviewer L1 — calibrated."
-          intro="Awarded when your agreement with the gold set clears the bar on T0 and T1."
+          intro="Issued after the final assessment of a cohort: a guideline you have not seen, scored against our gold set."
         >
           <div className="acad-cert-grid">
             <Card className="acad-cert">
@@ -245,20 +193,22 @@ export default function AcademyApp() {
                   <dd>T1 · Egocentric data & QC</dd>
                 </div>
                 <div>
-                  <dt>Agreement vs. gold set</dt>
-                  <dd>0.92</dd>
+                  <dt>Gold Score</dt>
+                  <dd>93%</dd>
                 </div>
                 <div>
                   <dt>Certificate ID</dt>
-                  <dd>AUR-L1-0001</dd>
+                  <dd>
+                    <a href="/verify/?id=AQS1-C000-00-SMPL">AQS1-C000-00-SMPL</a>
+                  </dd>
                 </div>
               </dl>
             </Card>
             <ul className="acad-checklist">
-              <li>Complete the T0 and T1 modules and quizzes.</li>
-              <li>Pass the paid calibration batch against the gold set.</li>
-              <li>Keep your Major calls precise: wrong ones count against you.</li>
-              <li>Every certificate has a public ID that teams can verify.</li>
+              <li>Pass every T0 and T1 quiz (80% or more, retries allowed).</li>
+              <li>Reach a Gold Score of 90% or more in the final assessment.</li>
+              <li>Miss at most one Major error across the final clips.</li>
+              <li>Every certificate has an ID and a public verification page.</li>
             </ul>
           </div>
         </Section>
@@ -282,12 +232,22 @@ export default function AcademyApp() {
                 Join cohort 001.
               </h2>
               <p className="ds-lead">
-                Small cohorts, published rates and a clear bar for certification. Leave your details and we will
+                Small cohorts and a clear bar for certification. Leave your details and we will
                 write to you when applications open.
               </p>
+              <div className="lp-actions">
+                <BookCall label="Book a call first" subject="Aurum Academy — book a call" />
+              </div>
             </div>
             <Card className="acad-apply-card">
-              <ApplyForm />
+              <LeadForm
+                kind="academy-application"
+                subject="Aurum Academy — cohort application"
+                fields={APPLY_FIELDS}
+                submitLabel="Apply to the next cohort"
+                successTitle="Application received."
+                successBody="Thank you. We will write to you when applications for the cohort open."
+              />
             </Card>
           </div>
         </section>

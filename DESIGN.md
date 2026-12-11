@@ -1,8 +1,8 @@
 # Aurum — Sistema de diseño (v0.2, propuesta)
 
 > **Estado:** aprobado por JC el 10/12 y aplicado en lo visual a las tres páginas (landing, `/academy/` y portal): fuentes, colores, tamaños, logo y motion.
-> **Fase 3 aplicada el 10/12:** la landing (`src/App.jsx` + `src/styles/landing.css`) y `/academy/` (`src/academy/AcademyApp.jsx` + `academy.css`) se reescribieron con los componentes de `src/ui`. El sitio es **solo en inglés**: `src/i18n` siempre devuelve `en` y no hay selector de idioma.
-> Pendiente: formulario real (Tally) en lugar de `mailto`, el portal según la tabla de la sección 6 (Fase 4) y borrar los componentes de cine que ya no se montan (`src/components/*`, `src/fx/*`).
+> **Fase 3 aplicada el 10/12:** la landing (`src/App.jsx` + `src/styles/landing.css`) y `/academy/` (`src/academy/AcademyApp.jsx` + `academy.css`) se reescribieron con los componentes de `src/ui`. El sitio es **solo en inglés** y no hay selector de idioma.
+> **Fase 4 aplicada el 10/12:** portal con el modelo Track → Course → Module → Quiz → Practice (el repo solo trae un curso de muestra; el material real vive fuera), 3 tipos de tarea, Codex de muestra con Major/Minor (la taxonomía real vive fuera del repo), página `/verify/<id>` y formularios y botón de agenda configurables por variables de entorno (ver README). Se borró el código de cine (`src/components`, `src/fx`, `src/i18n`, `global.css`, GSAP, Lenis).
 > Fuente de verdad de los valores: [`src/styles/tokens.css`](src/styles/tokens.css). Componentes: [`src/ui/`](src/ui/).
 
 ## Cómo verlo
@@ -160,7 +160,7 @@ Clases de texto: `.ds-display`, `.ds-h1`, `.ds-h2`, `.ds-lead`, `.ds-eyebrow`, `
 
 Ambos están en la página de muestra (`/design/`). El frame del clip en el hero es un placeholder (gradiente) hasta tener un clip propio con consentimiento.
 
-Pendiente para la migración: `Certificate` (el plan lo pide en 2.4, pero depende del diseño del certificado "QC Reviewer L1" de la Fase 4.6), `Avatar` y `StatPill` (se migran tal cual con tokens).
+El certificado no es un componente: es la página `/verify/<id>` (`src/verify/`), en tema papel. `Avatar` y `StatPill` siguen en `src/academy/app/components/ui.jsx`.
 
 Tests: `src/ui/ui.test.jsx` (vitest + Testing Library).
 
@@ -170,7 +170,7 @@ v0.2 se ajustó con un benchmark de webs **públicas** del rubro (titulares livi
 
 ## 6. Revisión de escenas y vistas (Fase 3 y Fase 4)
 
-Decisión: **se queda**, **se reescribe** o **se elimina**. Landing y Academy: aplicado el 10/12 (el formulario sigue siendo `mailto`). Portal: pendiente (Fase 4).
+Decisión: **se queda**, **se reescribe** o **se elimina**. Landing, Academy y portal: aplicado el 10/12. Las tablas quedan como registro de lo decidido.
 
 ### Landing `/`
 
@@ -210,7 +210,7 @@ Decisión: **se queda**, **se reescribe** o **se elimina**. Landing y Academy: a
 | Inicio (`HomeView`, `#/`) | **Se queda** | Tokens + `Card`, `ProgressBar` |
 | Cursos (`CoursesView`, `#/cursos`) | **Se reescribe** | Agrupado por track; el dominio es un dato |
 | Curso (`CoursePlayer`, `#/curso/:id`) | **Se queda** | Tokens + `Stepper`; contenido de T0/T1 nuevo |
-| Mesa de workflows (`WorkflowQueue`, `#/workflows`) | **Se reescribe** | De 10 workflows a 3 tipos: Segment QC, Caption QC, Pairwise preference (los otros 7 se archivan en código) |
+| Mesa de workflows (`WorkflowQueue`, `#/workflows`) | **Se reescribe** | De 10 workflows a 3 tipos: Segment QC, Caption QC, Pairwise preference (los otros 7 se borraron) |
 | Workspace (`WorkflowWorkspace`, `#/workflow/:id`) | **Se queda** | Tokens; `IssueDialog` pasa a `Modal` + severidad **Major/Minor** (hoy low/medium/high/critical) |
 | Codex (`CodexView`, `#/codex`) | **Se reescribe** | Taxonomía por track activo (acción, objeto, mano, borde, paso faltante o espurio) |
 | Perfil (`ProfileView`, `#/perfil`) | **Se queda** | Tokens |
@@ -229,10 +229,10 @@ Decisión: **se queda**, **se reescribe** o **se elimina**. Landing y Academy: a
 
 ## 8. Migración (hecha el 10/12)
 
-- `tokens.css` se importa desde `global.css`; las variables heredadas (`--serif`, `--trajan`, `--mono`, `--muted`, `--hairline`, `--panel-*`, `--ease-cinema`…) ahora apuntan a tokens.
+- El portal carga `tokens.css` desde `src/academy/app/base.css`; las variables heredadas (`--serif`, `--mono`, `--muted`, `--hairline`, `--panel-*`…) apuntan a tokens.
 - Los ~80 hex sueltos se reemplazaron por el token más cercano; las tipografías bajo 12 px pasaron a `--text-xs`; el tracking mayor a 0.12em pasó a `--tracking-caps`; sin cursivas; degradados dorados planos.
-- Se sacaron de la UI: intro (Ident), cortina de la Academy, HUD, riel de scroll, letterbox, dust, light sweep, cursor, luz de cursor, viñeta, grano, scramble y smooth-scroll (Lenis). Los componentes de `src/fx/`, `Ident`, `Hud` y `ScrollRail` quedan en el repo sin usar hasta la Fase 3.
-- Pendiente: los `rgba()` sueltos (glows y bordes translúcidos) y pasar las vistas a los componentes de `src/ui/` a medida que se reescriben en las Fases 3 y 4.
+- Se borró todo el motion de cine y su código (intro, HUD, riel de scroll, letterbox, dust, light sweep, cursor, viñeta, grano, scramble, Lenis, GSAP).
+- Pendiente: los `rgba()` sueltos de `portal.css` y `workflows.css`, y pasar la mesa de tareas y el admin a los componentes de `src/ui/` (los cursos ya los usan).
 
 ## 9. Decisiones aprobadas (10/12)
 

@@ -14,14 +14,13 @@ import StageStepper from './StageStepper'
 import SubmittedPanel from './SubmittedPanel'
 import VideoWorkbench from './VideoWorkbench'
 import WorkflowForm from './WorkflowForm'
-import { WORKSPACE, STAGE_UI, VALIDATION, WORKFLOW_TAGLINES } from '../../copy'
+import { WORKSPACE, STAGE_UI, VALIDATION, ENUM_LABELS } from '../../copy'
 
 export default function WorkflowWorkspace({ user, taskId }) {
   const db = useDb()
   const t = WORKSPACE
   const stageCopy = STAGE_UI
   const validationCopy = VALIDATION
-  const taglines = WORKFLOW_TAGLINES
   const task = getTask(taskId)
   const initial = task ? getEvaluation(task.id, user.id) || createEvaluation(task, user.id) : null
   const [evaluation, setEvaluation] = useState(initial)
@@ -131,7 +130,7 @@ export default function WorkflowWorkspace({ user, taskId }) {
 
   return <div className="workflow-workspace">
     <header className="workflow-topbar">
-      <button type="button" onClick={() => navigate('/workflows')}><IconArrowLeft size={15} /> {t.backToWorkflows}</button>
+      <button type="button" onClick={() => navigate('/workflows')}><IconArrowLeft size={15} /> {t.backToQueue}</button>
       <div><span>WF{String(workflow.number).padStart(2, '0')} · {workflow.title}</span><h1>{task.title}</h1></div>
       <div className={`save-indicator is-${saveState}`}>{disabled ? <><IconCheck size={14} /> {t.sent}</> : saveState === 'saving' ? t.saving : saveState === 'saved' ? <><IconCheck size={14} /> {t.savedState}</> : t.draft}</div>
     </header>
@@ -140,7 +139,7 @@ export default function WorkflowWorkspace({ user, taskId }) {
       <main className="workflow-main" ref={mainRef}>
         <StageStepper stage={stage} states={states} onStage={goToStage} />
 
-        <section className={`task-brief ${stageClass('context')}`} data-stage="context"><div><span>{t.prompt}</span><p>{task.prompt || t.noPrompt}</p></div><div><span>{t.objective}</span><p>{task.objective || t.noObjective}</p></div><div><span>{t.priority}</span><p>{task.priority || t.generalCriteria}</p></div></section>
+        <section className={`task-brief ${stageClass('context')}`} data-stage="context"><div><span>{t.subject[task.workflowId]}</span><p>{task.prompt || t.noSubject}</p></div><div><span>{t.objective}</span><p>{task.objective || t.noObjective}</p></div><div><span>{t.priority}</span><p>{task.priority || t.generalCriteria}</p></div></section>
 
         <div className={stageClass('inspection')} data-stage="inspection">
           <VideoWorkbench key={task.id} task={task} issues={evaluation.issues} selectedIssue={selectedIssue} onSelectIssue={setSelectedIssue} onAddIssue={setIssueContext} onInspect={() => setInspected(true)} disabled={disabled} />
@@ -152,13 +151,13 @@ export default function WorkflowWorkspace({ user, taskId }) {
             const pixels = annotationPixels(issue.spatialAnnotation)
             return <article className={`issue-row sev-${issue.severity} ${selectedIssue?.id === issue.id ? 'is-selected' : ''}`} key={issue.id} onClick={() => setSelectedIssue(issue)}>
               <button type="button" className="issue-time">F{String(issue.startFrame).padStart(5, '0')}<small>{issue.startSec.toFixed(3)}s</small></button>
-              <div><strong>{issue.tagLabel}</strong><span>{issue.category} · {issue.severity} · {issue.confidence}</span>{issue.evidence ? <p>{issue.evidence}</p> : null}{pixels ? <small><IconTarget size={12} /> x {pixels.x}, y {pixels.y}, {pixels.width}×{pixels.height}px</small> : null}</div>
+              <div><strong>{issue.tagLabel}</strong><span>{issue.category} · {ENUM_LABELS[issue.severity] || issue.severity} · {ENUM_LABELS[issue.confidence] || issue.confidence}</span>{issue.evidence ? <p>{issue.evidence}</p> : null}{pixels ? <small><IconTarget size={12} /> x {pixels.x}, y {pixels.y}, {pixels.width}×{pixels.height}px</small> : null}</div>
               {!disabled ? <button type="button" className="issue-remove" onClick={(event) => { event.stopPropagation(); removeIssue(issue.id) }} aria-label={t.removeIssue}>×</button> : null}
             </article>
           })}</div> : <p className="wf-empty">{t.noIssues}</p>}
         </section>
 
-        <section className={`evaluation-form ${stageClass('decision')}`} data-stage="decision"><header><span>{t.structuredResult}</span><h2>{workflow.title}</h2><p>{taglines[task.workflowId]}</p></header><WorkflowForm task={task} config={config} result={evaluation.result} disabled={disabled} onChange={(result) => setEvaluation((current) => ({ ...current, result }))} /><label className="wf-field"><span>{t.taskNotes}</span><textarea disabled={disabled} rows="3" value={evaluation.notes || ''} onChange={(event) => setEvaluation((current) => ({ ...current, notes: event.target.value }))} /></label></section>
+        <section className={`evaluation-form ${stageClass('decision')}`} data-stage="decision"><header><span>{t.structuredResult}</span><h2>{workflow.title}</h2><p>{workflow.tagline}</p></header><WorkflowForm task={task} config={config} result={evaluation.result} issues={evaluation.issues} disabled={disabled} onChange={(result) => setEvaluation((current) => ({ ...current, result }))} /><label className="wf-field"><span>{t.taskNotes}</span><textarea disabled={disabled} rows="3" value={evaluation.notes || ''} onChange={(event) => setEvaluation((current) => ({ ...current, notes: event.target.value }))} /></label></section>
 
         <section className={`review-stage ${stageClass('review')}`} data-stage="review">
           {disabled

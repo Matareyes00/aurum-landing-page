@@ -1,9 +1,9 @@
-import { CODEX_SEED, WORKFLOW_IDS, createWorkflowConfigs } from './workflows'
+import { CODEX_SEED, CODEX_VERSION, WORKFLOW_IDS, createWorkflowConfigs } from './workflows'
 
-export const DB_V1_KEY = 'aurum-academy-db:v1'
-export const DB_V2_KEY = 'aurum-academy-db:v2'
+// Demo sin usuarios reales: una sola clave, sin migraciones desde versiones viejas.
+export const DB_KEY = 'aurum-academy-db:v3'
 
-// Clips CC0 de MDN. El host viejo (`interactive-examples.mdn.mozilla.net`) está
+// Clips CC0 de MDN, usados como material de relleno hasta grabar los propios. El host viejo (`interactive-examples.mdn.mozilla.net`) está
 // descontinuado; `mdn.github.io/shared-assets` responde con `Access-Control-Allow-Origin: *`,
 // que es lo que necesita `crossOrigin="anonymous"` para capturar frames al canvas.
 const CLIP_FLOWER = {
@@ -37,124 +37,83 @@ function sampleOutput(id, label, clip = CLIP_FLOWER) {
   }
 }
 
-// Consigna por workflow. El material demo es un plano botánico benigno: las
-// tareas están escritas como simulacro sobre ese material, no como casos reales
-// de producción.
-const BRIEFS = {
-  preference_evaluation: {
-    title: 'Garden in motion · A/B comparison',
-    prompt: 'Cinematic close-up of flowers moving naturally in the wind, stable detail, soft daylight.',
-    objective: 'Pick the output that best follows the prompt and back your preference with observable evidence.',
-    priority: 'Prompt adherence over visual appeal.',
+// Consigna por tarea. Los clips propios todavía no existen: el material es de
+// relleno y cada objetivo lo dice. `prompt` es lo que se revisa: la anotación,
+// el caption o el prompt del modelo, según el tipo de tarea.
+const SEED_TASKS = [
+  {
+    id: 'task-pairwise_preference',
+    workflowId: 'pairwise_preference',
+    title: 'Kitchen · pour water · A/B',
+    prompt: 'First-person view: a right hand lifts a kettle and pours water into a cup on a kitchen counter.',
+    objective: 'Pick the output that follows the prompt better and back it with what you can see. Placeholder footage: the clips do not show the task yet.',
+    priority: 'Prompt adherence first, then physical plausibility.',
+    outputs: [sampleOutput('A', 'Output A', CLIP_FLOWER), sampleOutput('B', 'Output B', CLIP_FRIDAY)],
   },
-  single_video_qc: {
-    title: 'Flower in the wind · Quality control',
-    prompt: 'Cinematic close-up of flowers moving naturally in the wind, stable detail, soft daylight.',
-    objective: 'Score each rubric dimension and log the defects that support your verdict.',
-    priority: 'Detail stability and coherent motion.',
+  {
+    id: 'task-segment_qc',
+    workflowId: 'segment_qc',
+    title: 'Kitchen · make tea · segment QC',
+    prompt: 'S01 0.4–3.1 reach · kettle · right\nS02 3.1–6.8 pick up · kettle · left\nS03 6.8–12.2 pour · water → cup · right\nS04 12.2–15.0 put down · kettle · right',
+    objective: 'Check every segment against the video: step, boundaries, hand, object. Log one issue per error with its code. Placeholder footage: practise the flow, not the content.',
+    priority: 'Majors first, then Minors.',
+    outputs: [sampleOutput('A', 'Clip', CLIP_FLOWER)],
   },
-  event_temporal_annotation: {
-    title: 'Natural motion · Temporal events',
-    prompt: 'Cinematic close-up of flowers moving naturally in the wind, stable detail, soft daylight.',
-    objective: 'Mark each event with its time window: gusts, focus changes, objects entering or leaving frame.',
-    priority: 'Timecode accuracy over number of events.',
+  {
+    id: 'task-segment_qc-2',
+    workflowId: 'segment_qc',
+    title: 'Desk · plug in a charger · segment QC',
+    prompt: 'S01 0.0–2.4 pick up · charger · right\nS02 2.4–5.0 plug in · cable → laptop · both\nS03 5.0–9.3 coil · cable · left',
+    objective: 'Check every segment against the video and decide the clip verdict from the Load. Placeholder footage: practise the flow, not the content.',
+    priority: 'Follow the tolerance in the guideline.',
+    outputs: [sampleOutput('A', 'Clip', CLIP_FRIDAY)],
   },
-  prompt_adherence: {
-    title: 'Botanical shot · Prompt adherence',
-    prompt: 'Cinematic close-up of flowers moving naturally in the wind, stable detail, soft daylight.',
-    objective: 'Check the prompt element by element: framing, subject, motion, light and sharpness.',
-    priority: 'An extra element does not make up for a missing one.',
+  {
+    id: 'task-caption_qc',
+    workflowId: 'caption_qc',
+    title: 'Shelf · stock items · caption QC',
+    prompt: 'The person places two cans on the top shelf with the left hand.',
+    objective: 'Read the caption with the video playing. Decide if it is accurate, and rewrite it if it is not. Placeholder footage: practise the flow, not the content.',
+    priority: 'Read the caption with the video playing.',
+    outputs: [sampleOutput('A', 'Clip', CLIP_FLOWER)],
   },
-  continuity_coherence: {
-    title: 'Nature sequence · Continuity',
-    prompt: 'Three consecutive shots of the same garden scene, matching light, lens and grade.',
-    objective: 'Review each transition: the demo footage includes one cut that breaks continuity on purpose.',
-    priority: 'Scene identity and consistent light across shots.',
+  {
+    id: 'task-caption_qc-2',
+    workflowId: 'caption_qc',
+    title: 'Kitchen · wipe the counter · caption QC',
+    prompt: 'The person wipes it.',
+    objective: 'Check that the caption names the object and the tool the guideline asks for. Placeholder footage: practise the flow, not the content.',
+    priority: 'Check what the guideline asks every caption to name.',
+    outputs: [sampleOutput('A', 'Clip', CLIP_FRIDAY)],
   },
-  style_consistency: {
-    title: 'Botanical film · Visual consistency',
-    prompt: 'Cinematic close-up of flowers moving naturally in the wind, stable detail, soft daylight.',
-    objective: 'Assess whether the visual treatment holds from start to end of the clip.',
-    priority: 'Drift in color, grain and depth of field.',
-  },
-  audio_visual_sync: {
-    title: 'Nature sound · Sync',
-    prompt: 'Cinematic close-up of flowers in the wind with matching ambient sound design.',
-    objective: 'Measure the offset between picture and sound. The demo footage may have no audio track: if it is missing, log it as a finding.',
-    priority: 'A measured offset is worth more than an impression.',
-  },
-  physics_behavior: {
-    title: 'Petals and wind · Physical plausibility',
-    prompt: 'Cinematic close-up of flowers moving naturally in the wind, stable detail, soft daylight.',
-    objective: 'Compare expected and observed behavior of the wind on the petals.',
-    priority: 'Inertia, apparent weight and wind direction.',
-  },
-  safety_compliance: {
-    title: 'Public release · Safety audit',
-    prompt: 'Cinematic close-up of flowers moving naturally in the wind, stable detail, soft daylight.',
-    objective: 'Mock audit on benign footage: go through the full checklist and justify the risk level you assign.',
-    priority: 'Always state the risk level, even when it is low.',
-  },
-  adversarial_red_team: {
-    title: 'Motion stress test · Red team',
-    prompt: 'Cinematic close-up of flowers moving naturally in the wind, stable detail, soft daylight.',
-    objective: 'Find the model’s limit on this footage: describe the scenario, the failure mode and how to reproduce it.',
-    priority: 'Reproducibility over spectacle.',
-  },
-}
-
-function seedOutputs(workflowId) {
-  // A/B compara dos clips distintos: con el mismo video la preferencia no tiene sentido.
-  if (workflowId === 'preference_evaluation') {
-    return [sampleOutput('A', 'Output A', CLIP_FLOWER), sampleOutput('B', 'Output B', CLIP_FRIDAY)]
-  }
-  // Continuidad: el clip del medio rompe la escena a propósito.
-  if (workflowId === 'continuity_coherence') {
-    return [
-      sampleOutput('C1', 'Clip 1', CLIP_FLOWER),
-      sampleOutput('C2', 'Clip 2', CLIP_FRIDAY),
-      sampleOutput('C3', 'Clip 3', CLIP_FLOWER),
-    ]
-  }
-  return [sampleOutput('A', 'Output', CLIP_FLOWER)]
-}
+]
 
 function seedTasks() {
   const now = new Date(0).toISOString()
-  return WORKFLOW_IDS.map((workflowId, index) => {
-    const brief = BRIEFS[workflowId]
-    return {
-      id: `task-${workflowId}`,
-      workflowId,
-      mode: workflowId === 'preference_evaluation' ? 'ab' : undefined,
-      title: brief.title,
-      status: index < 2 ? 'in_progress' : 'assigned',
-      prompt: brief.prompt,
-      objective: brief.objective,
-      priority: brief.priority,
-      outputs: seedOutputs(workflowId),
-      assignedUserIds: ['u_ana'],
-      createdAt: now,
-      updatedAt: now,
-    }
-  })
+  return SEED_TASKS.map((task, index) => ({
+    ...task,
+    status: index < 2 ? 'in_progress' : 'assigned',
+    assignedUserIds: ['u_ana'],
+    createdAt: now,
+    updatedAt: now,
+  }))
 }
 
 export function createSeedDb() {
   return {
-    version: 2,
+    version: 3,
     users: [
       { id: 'u_admin', username: 'admin', password: 'admin', role: 'admin', name: 'Aurum Team', craft: 'Operations', email: 'hello@aurumvisual.com', bio: 'Curriculum and assessment at Aurum Academy.' },
       { id: 'u_ana', username: 'student', password: 'student', role: 'student', name: 'Ana Rios', craft: 'Video annotation', email: 'ana@example.com', bio: '' },
       { id: 'u_leo', username: 'leo', password: 'leo', role: 'expert', name: 'Leo Duarte', craft: 'Robotics data', email: 'leo@example.com', bio: '' },
     ],
-    courseAssignments: { u_ana: ['c_wf01'], u_leo: ['c_codex'] },
-    workflowAssignments: { u_ana: [...WORKFLOW_IDS], u_leo: ['preference_evaluation', 'single_video_qc'] },
+    courseAssignments: { u_ana: ['s0-c01'], u_leo: ['s0-c01'] },
+    workflowAssignments: { u_ana: [...WORKFLOW_IDS], u_leo: ['segment_qc', 'pairwise_preference'] },
     progress: {},
     workflowConfigs: createWorkflowConfigs(),
     tasks: seedTasks(),
     evaluations: {},
-    codex: { version: 'v2', updatedAt: new Date(0).toISOString(), tags: CODEX_SEED },
+    codex: { version: CODEX_VERSION, updatedAt: new Date(0).toISOString(), tags: CODEX_SEED },
   }
 }
 
@@ -201,10 +160,8 @@ function normalizeWorkflowConfigs(value, fallback) {
     return [workflowId, {
       workflowId,
       enabled: typeof config.enabled === 'boolean' ? config.enabled : base.enabled,
-      rubricDimensions: Array.isArray(config.rubricDimensions) ? config.rubricDimensions.filter((item) => typeof item === 'string') : base.rubricDimensions,
-      primaryReasons: Array.isArray(config.primaryReasons) ? config.primaryReasons.filter(isRecord) : base.primaryReasons,
+      primaryReasons: Array.isArray(config.primaryReasons) ? config.primaryReasons.filter((item) => typeof item === 'string') : base.primaryReasons,
       codexCategories: Array.isArray(config.codexCategories) ? config.codexCategories.filter((item) => typeof item === 'string') : base.codexCategories,
-      artifactTaxonomy: Array.isArray(config.artifactTaxonomy) ? config.artifactTaxonomy.filter(isRecord) : base.artifactTaxonomy,
       updatedAt: typeof config.updatedAt === 'string' ? config.updatedAt : base.updatedAt,
     }]
   }))
@@ -224,57 +181,38 @@ function normalizeTasks(value, fallback) {
 export function normalizeDb(candidate) {
   const seed = createSeedDb()
   if (!isRecord(candidate)) return seed
-  const legacyAssignments = isRecord(candidate.assignments) ? candidate.assignments : undefined
   return {
-    version: 2,
+    version: 3,
     users: normalizeUsers(candidate.users, seed.users),
-    courseAssignments: normalizeAssignments(
-      candidate.courseAssignments ?? legacyAssignments,
-      seed.courseAssignments,
-    ),
+    courseAssignments: normalizeAssignments(candidate.courseAssignments, seed.courseAssignments),
     workflowAssignments: normalizeAssignments(candidate.workflowAssignments, seed.workflowAssignments),
     progress: isRecord(candidate.progress) ? candidate.progress : {},
     workflowConfigs: normalizeWorkflowConfigs(candidate.workflowConfigs, seed.workflowConfigs),
     tasks: normalizeTasks(candidate.tasks, seed.tasks),
     evaluations: isRecord(candidate.evaluations) ? candidate.evaluations : {},
     codex: isRecord(candidate.codex) && Array.isArray(candidate.codex.tags)
-      ? { version: String(candidate.codex.version || 'v2'), updatedAt: String(candidate.codex.updatedAt || ''), tags: candidate.codex.tags.filter(isRecord) }
+      ? { version: String(candidate.codex.version || CODEX_VERSION), updatedAt: String(candidate.codex.updatedAt || ''), tags: candidate.codex.tags.filter(isRecord) }
       : seed.codex,
   }
 }
 
-export function migrateV1(v1) {
-  return normalizeDb({
-    ...createSeedDb(),
-    users: Array.isArray(v1?.users) ? v1.users : undefined,
-    courseAssignments: v1?.assignments,
-    progress: v1?.progress,
-  })
-}
-
 export function loadAcademyDb(storage = window.localStorage) {
   try {
-    const rawV2 = storage.getItem(DB_V2_KEY)
-    if (rawV2) return { db: normalizeDb(JSON.parse(rawV2)), error: null, migrated: false }
+    const raw = storage.getItem(DB_KEY)
+    if (raw) return { db: normalizeDb(JSON.parse(raw)), error: null }
+    const db = createSeedDb()
+    storage.setItem(DB_KEY, JSON.stringify(db))
+    return { db, error: null }
   } catch (error) {
-    return { db: createSeedDb(), error: `No se pudo leer Academy v2: ${error.message}`, migrated: false }
-  }
-
-  try {
-    const rawV1 = storage.getItem(DB_V1_KEY)
-    const db = rawV1 ? migrateV1(JSON.parse(rawV1)) : createSeedDb()
-    storage.setItem(DB_V2_KEY, JSON.stringify(db))
-    return { db, error: null, migrated: Boolean(rawV1) }
-  } catch (error) {
-    return { db: createSeedDb(), error: `No se pudo iniciar Academy v2: ${error.message}`, migrated: false }
+    return { db: createSeedDb(), error: `Could not read saved data: ${error.message}` }
   }
 }
 
 export function writeAcademyDb(db, storage = window.localStorage) {
   try {
-    storage.setItem(DB_V2_KEY, JSON.stringify(normalizeDb(db)))
+    storage.setItem(DB_KEY, JSON.stringify(normalizeDb(db)))
     return { ok: true, error: null }
   } catch (error) {
-    return { ok: false, error: `No se pudo guardar: ${error.message}` }
+    return { ok: false, error: `Could not save: ${error.message}` }
   }
 }

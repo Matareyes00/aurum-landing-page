@@ -17,18 +17,8 @@ if (!executablePath) {
   throw new Error('No se encontró Chrome/Edge. Definí CHROME_PATH con la ruta del navegador.')
 }
 const outputDir = os.tmpdir()
-const workflowIds = [
-  'preference_evaluation',
-  'single_video_qc',
-  'event_temporal_annotation',
-  'prompt_adherence',
-  'continuity_coherence',
-  'style_consistency',
-  'audio_visual_sync',
-  'physics_behavior',
-  'safety_compliance',
-  'adversarial_red_team',
-]
+const workflowIds = ['segment_qc', 'caption_qc', 'pairwise_preference']
+const seedTaskCount = 5
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox'] })
 const page = await browser.newPage()
 const errors = []
@@ -166,7 +156,7 @@ report.counts.adminTasks = await page.$$eval('.admin-task-row', (items) => items
 
 await page.setViewport({ width: 1024, height: 768, deviceScaleFactor: 1 })
 await setUser('u_ana')
-await page.goto(`${baseUrl}#/workflow/task-preference_evaluation`, { waitUntil: 'networkidle0' })
+await page.goto(`${baseUrl}#/workflow/task-pairwise_preference`, { waitUntil: 'networkidle0' })
 await page.waitForSelector('.workflow-workspace')
 await settle()
 screenshot = path.join(outputDir, 'aurum-academy-workspace-tablet.png')
@@ -188,7 +178,7 @@ for (const workflowId of workflowIds) {
   }), workflowId))
 }
 
-await page.goto(`${baseUrl}#/workflow/task-preference_evaluation`, { waitUntil: 'networkidle0' })
+await page.goto(`${baseUrl}#/workflow/task-pairwise_preference`, { waitUntil: 'networkidle0' })
 await page.waitForSelector('.workflow-workspace')
 await settle()
 await page.click('.stage-stepper li:nth-child(2) .stage-step')
@@ -238,6 +228,6 @@ const [aAfter, bAfter] = report.independentControlsAfterBChange || []
 const independentControlsFailed = aBefore?.transform !== 'scale(2)' || bBefore?.transform !== 'scale(1)' || aBefore?.rate !== 0.5 || bBefore?.rate !== 1 || aAfter?.transform !== 'scale(2)' || bAfter?.transform !== 'scale(1.5)'
 const issueRangeFailed = Math.abs(report.issueRange?.[0] - 0.45) > 0.01 || Math.abs(report.issueRange?.[1] - 0.95) > 0.01
 const mobileControlsFailed = report.mobileControls?.outputTabs !== 2 || report.mobileControls?.visiblePanes !== 1 || !report.mobileControls?.activeLabel || !report.mobileControls?.hasTimeline || report.mobileControls?.scrollHeight <= report.mobileControls?.clientHeight || report.mobileControls?.scrollHeight < report.mobileControls?.mainBottom || !report.mobileControls?.actionsClearOfBottomBar
-if (errors.length || report.views.some((view) => view.overflowX) || invalidMobileWorkflow || independentControlsFailed || issueRangeFailed || mobileControlsFailed || !report.issueModalScroll?.scrollable || !['auto', 'scroll'].includes(report.issueModalScroll?.overflowY) || !report.issueDialogFocusReturned || !report.codexKeepsActionsVisible || !report.codexClosesFromBackdrop || report.counts.studentTasks !== 10 || report.counts.adminTasks !== 10 || report.counts.bboxSelections !== 1 || report.counts.savedIssues !== 1 || report.counts.outputAIssueMarkers !== 1 || report.counts.outputBIssueMarkers !== 0) {
+if (errors.length || report.views.some((view) => view.overflowX) || invalidMobileWorkflow || independentControlsFailed || issueRangeFailed || mobileControlsFailed || !report.issueModalScroll?.scrollable || !['auto', 'scroll'].includes(report.issueModalScroll?.overflowY) || !report.issueDialogFocusReturned || !report.codexKeepsActionsVisible || !report.codexClosesFromBackdrop || report.counts.studentTasks !== seedTaskCount || report.counts.adminTasks !== seedTaskCount || report.counts.bboxSelections !== 1 || report.counts.savedIssues !== 1 || report.counts.outputAIssueMarkers !== 1 || report.counts.outputBIssueMarkers !== 0) {
   process.exitCode = 1
 }

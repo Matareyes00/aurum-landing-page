@@ -8,10 +8,6 @@ export function createId(prefix) {
   return `${prefix}-${id}`
 }
 
-export function getTasks() {
-  return getDb().tasks
-}
-
 export function getTask(taskId) {
   return getDb().tasks.find((task) => task.id === taskId) || null
 }
@@ -48,8 +44,7 @@ export function createTask(workflowId = WORKFLOW_IDS[0]) {
   const task = {
     id: createId('task'),
     workflowId,
-    mode: workflowId === 'preference_evaluation' ? 'ab' : undefined,
-    title: 'Nueva tarea',
+    title: 'New task',
     status: 'draft',
     prompt: '',
     objective: '',
@@ -74,15 +69,6 @@ export function updateTask(taskId, patch) {
       updatedAt: new Date().toISOString(),
     } : task),
   }))
-}
-
-export function assignTask(taskId, userId, assigned) {
-  const task = getTask(taskId)
-  if (!task) return
-  const users = new Set(task.assignedUserIds || [])
-  if (assigned) users.add(userId)
-  else users.delete(userId)
-  updateTask(taskId, { assignedUserIds: [...users] })
 }
 
 export function setWorkflowAssignment(userId, workflowId, assigned) {

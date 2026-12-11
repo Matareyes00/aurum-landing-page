@@ -130,7 +130,6 @@ body { margin: 0; background: var(--surface-0); }
 .lp-about-lead { font-size: var(--text-xl); font-weight: var(--weight-display); line-height: var(--leading-snug); letter-spacing: var(--tracking-tight); color: var(--text-primary); }
 
 .lp-final { padding: var(--space-9) 0; border-top: var(--border-width) solid var(--border-subtle); background: var(--surface-1); }
-.lp-final-inner { display: grid; justify-items: start; gap: var(--space-5); }
 
 .lp-footer { padding: var(--space-6) 0; border-top: var(--border-width) solid var(--border-subtle); }
 .lp-footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
@@ -138,6 +137,20 @@ body { margin: 0; background: var(--surface-0); }
 .lp-footer-links { display: flex; flex-wrap: wrap; gap: var(--space-5); }
 .lp-footer-links a { font-size: var(--text-sm); color: var(--text-secondary); text-decoration: none; }
 .lp-footer-links a:hover { color: var(--text-primary); }
+
+/* Formulario de contacto (src/forms/LeadForm.jsx) */
+.lead-form { display: grid; gap: var(--space-4); }
+.lead-form .ds-btn { justify-self: start; }
+.lead-form .ds-meta { white-space: normal; }
+.lead-form-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.lead-form-done { display: grid; gap: var(--space-3); }
+.lp-pilot { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-7); align-items: start; }
+.lp-pilot > * { min-width: 0; }
+.lp-pilot-copy { display: grid; gap: var(--space-4); }
+.lp-pilot-card { padding: var(--space-6); }
+.lp-pilot-list { display: grid; gap: var(--space-3); padding: 0; list-style: none; }
+.lp-pilot-list li { position: relative; padding-left: var(--space-5); color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-normal); }
+.lp-pilot-list li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 6px; height: 6px; background: var(--gold); }
 
 /* Responsive */
 @media (max-width: 64rem) {
@@ -147,6 +160,7 @@ body { margin: 0; background: var(--surface-0); }
 @media (max-width: 52rem) {
   .lp-hero { padding: var(--space-6) 0 var(--space-8); }
   .lp-hero-grid,
+  .lp-pilot,
   .lp-about,
   .lp-grid--3 { grid-template-columns: 1fr; }
   .lp-section { padding: var(--space-8) 0; }
@@ -183,3 +197,6 @@ body { margin: 0; background: var(--surface-0); }
 .lp-paper .ds-table td.is-mono { white-space: nowrap; }
 .lp-paper .ds-meta { white-space: normal; }
 .lp-hero-grid > *, .lp-grid > *, .lp-about > * { min-width: 0; }
+
+/* Calendario dentro del modal de "Book a call" */
+.book-call-frame { display: block; width: 100%; height: min(70vh, 44rem); border: 0; border-radius: var(--radius-md); background: var(--surface-1); }

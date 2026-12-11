@@ -30,9 +30,6 @@
 .acad-apply { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-7); align-items: start; }
 .acad-apply-copy { display: grid; gap: var(--space-4); }
 .acad-apply-card { padding: var(--space-6); }
-.acad-form { display: grid; gap: var(--space-4); }
-.acad-form .ds-btn { justify-self: start; }
-.acad-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
 @media (max-width: 52rem) {
   .acad-cert-grid,
@@ -47,7 +44,6 @@
 /* Evita que los hijos del grid se estiren más que la pantalla */
 .acad-apply > *, .acad-cert-grid > *, .acad-faq > * { min-width: 0; }
 .acad-apply-copy .ds-lead { overflow-wrap: anywhere; }
-.acad-form .ds-meta { white-space: normal; }
 @media (max-width: 52rem) {
   .acad-cert-grid, .acad-faq, .acad-apply { grid-template-columns: minmax(0, 1fr); }
 }

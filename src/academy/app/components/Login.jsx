@@ -30,10 +30,6 @@ export default function Login() {
 
   return (
     <div className="login-screen">
-      <div className="login-atmos" aria-hidden="true">
-        <span className="login-beam" />
-      </div>
-
       <main className="login-card">
         <span className="panel-corners" aria-hidden="true">
           <span /><span /><span /><span />
@@ -43,9 +39,7 @@ export default function Login() {
           <span className="login-academy">ACADEMY</span>
         </div>
         <p className="login-eyebrow">{t.eyebrow}</p>
-        <h1 className="login-title">
-          {t.titleLead}<em className="accent-text">{t.titleAccent}</em>.
-        </h1>
+        <h1 className="login-title">{t.title}</h1>
 
         <form className="login-form" onSubmit={submit}>
           <label className="pfield">
@@ -58,7 +52,6 @@ export default function Login() {
                 setUsername(e.target.value)
                 setError('')
               }}
-              placeholder="admin"
               required
             />
           </label>
@@ -72,7 +65,6 @@ export default function Login() {
                 setPassword(e.target.value)
                 setError('')
               }}
-              placeholder="••••••"
               required
             />
           </label>

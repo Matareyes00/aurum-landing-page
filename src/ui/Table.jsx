@@ -4,7 +4,7 @@ import { cx } from './cx'
  * Tabla de datos. `columns`: [{ key, header, align?, mono?, render? }].
  * `rows`: objetos con `id`. `onRowClick` hace filas navegables con teclado.
  */
-export function Table({ caption, columns, rows, onRowClick, selectedId, empty = 'Sin datos', className }) {
+export function Table({ caption, columns, rows, onRowClick, selectedId, empty = 'No data', className }) {
   return (
     <div className={cx('ds-table-wrap', className)}>
       <table className="ds-table">
