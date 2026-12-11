@@ -34,10 +34,10 @@
 .lxa-cert-paper::before { content: ''; position: absolute; inset: 10px; border: 1px solid oklch(60% 0.1 80 / 0.45); border-radius: 4px; pointer-events: none; }
 .lxa-cert-title { margin: 6px 0 26px !important; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(2.5rem, 4.4vw, 3.5rem); line-height: 1.05; letter-spacing: -0.01em; color: oklch(24% 0.02 73); }
 .lxa-cert-meta { margin: 0; }
-.lxa-cert-meta div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid oklch(24% 0.02 73 / 0.12); }
+.lxa-cert-meta div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 6px 0; border-top: 1px solid oklch(24% 0.02 73 / 0.12); }
 .lxa-cert-meta dt { font-size: 13px; color: oklch(40% 0.02 73); }
 .lxa-cert-meta dd { margin: 0; font: 12px var(--font-mono); color: oklch(24% 0.02 73); }
-.lxa-cert-meta a { position: relative; z-index: 1; color: inherit; text-decoration: underline !important; text-underline-offset: 3px; }
+.lxa-cert-meta a { position: relative; z-index: 1; display: inline-block; padding-block: 5px; color: inherit; text-decoration: underline !important; text-underline-offset: 3px; }
 .lxa-cert-seal { position: absolute; right: 36px; top: 96px; display: grid; place-items: center; width: 64px; height: 64px; border: 1px solid oklch(60% 0.1 80 / 0.6); border-radius: 50%; }
 .lxa-cert-seal img { display: block; width: 32px; height: 32px; filter: brightness(0.55) sepia(0.6) saturate(1.6); }
 

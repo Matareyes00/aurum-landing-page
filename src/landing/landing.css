@@ -70,7 +70,7 @@ body { margin: 0; background: var(--surface-0); }
 .lx-card-title { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; color: var(--text-primary); }
 .lx-card-sub { margin-top: 8px !important; font-size: 14px; color: var(--text-secondary); }
 .lx-card-body { margin-top: 16px !important; font-size: 14px; line-height: 1.8; color: var(--text-secondary); }
-.lx-text-link { display: inline-flex; gap: 10px; margin-top: 26px; font-size: 14px; color: var(--text-secondary) !important; transition: color 0.3s; }
+.lx-text-link { display: inline-flex; gap: 10px; margin-top: 20px; font-size: 14px; color: var(--text-secondary) !important; transition: color 0.3s; }
 .lx-text-link span { transition: transform 0.4s var(--lx-ease); }
 .lx-text-link:hover { color: var(--text-primary) !important; }
 .lx-text-link:hover span { transform: translateX(4px); }
@@ -343,3 +343,6 @@ body { margin: 0; background: var(--surface-0); }
   .lx-marquee-track li[aria-hidden] { display: none; }
   .lx-marquee { -webkit-mask-image: none; mask-image: none; }
 }
+
+/* ---------- Target size: every link is at least 24px tall (WCAG 2.2 AA) ---------- */
+.lx-nav-links a, .lx-footer nav a, .lx-text-link { padding-block: 6px; }

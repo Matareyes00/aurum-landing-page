@@ -59,7 +59,7 @@ export function LeadForm({ kind, subject, fields, submitLabel, successTitle, suc
     return (
       <div className="lead-form-done" role="status">
         <h3 className="ds-h2">{successTitle}</h3>
-        <p className="lp-card-body">{successBody}</p>
+        <p>{successBody}</p>
       </div>
     )
   }
