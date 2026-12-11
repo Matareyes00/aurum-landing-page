@@ -266,5 +266,5 @@ Reemplaza las decisiones de §2 (tipografía) y la regla "dorado solo en CTA" **
 - **Academy:** tres capas (Foundations / Domain tracks / Project calibration) en la landing y en `/academy/`.
 - **`prefers-reduced-motion`:** sin luz, sin animaciones ni transiciones; todo visible; playhead fijo con el chip Major a la vista; el marquee pasa a lista.
 - **Regla de trabajo:** todo cambio de UI se cierra con capturas desktop y mobile comparadas contra la referencia, no solo con tests.
-- **Pendiente:** `/academy/` usa la tipografía y la paleta nuevas pero conserva el layout anterior (`src/styles/landing.css`); falta llevarla al mismo nivel que la landing.
-
+- **`/academy/`:** mismo lenguaje que la landing (`src/academy/academy.css` solo agrega lo propio, prefijo `lxa-`): hero con la serif y una ronda de práctica contra el gold set, tres capas apiladas, camino Apply → Calibrate → Review → Get certified con la línea dorada, certificado en papel que se endereza, preguntas en cards con spotlight y formulario en vidrio. `src/styles/landing.css` (clases `lp-*`) se eliminó.
+- **Frame del hero:** gradiente cálido de fondo, luz sobre la mesa y viñeta; los keypoints y la caja siguen siendo lo más contrastado.

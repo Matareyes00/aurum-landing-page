@@ -54,12 +54,16 @@ export default function HeroScene() {
         <svg viewBox="0 0 560 394" preserveAspectRatio="xMidYMid slice">
           <defs>
             <linearGradient id="lx-table" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="oklch(32% 0.04 75)" />
+              <stop offset="0" stopColor="oklch(38% 0.065 70)" />
               <stop offset="1" stopColor="oklch(15% 0.016 70)" />
             </linearGradient>
+            <radialGradient id="lx-pool" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stopColor="oklch(78% 0.13 75)" stopOpacity="0.3" />
+              <stop offset="1" stopColor="oklch(78% 0.13 75)" stopOpacity="0" />
+            </radialGradient>
             <linearGradient id="lx-cup" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0" stopColor="oklch(36% 0.03 78)" />
-              <stop offset="0.55" stopColor="oklch(52% 0.05 80)" />
+              <stop offset="0.55" stopColor="oklch(60% 0.085 78)" />
               <stop offset="1" stopColor="oklch(30% 0.03 76)" />
             </linearGradient>
           </defs>
@@ -71,6 +75,8 @@ export default function HeroScene() {
             <path d="M175 178 L96 394 M280 178 L280 394 M385 178 L464 394" />
             <path d="M40 236 L520 236 M-2 316 L562 316" />
           </g>
+          {/* Warm pool of light on the table, as from a lamp above the work. */}
+          <ellipse cx="270" cy="290" rx="250" ry="92" fill="url(#lx-pool)" />
           {/* The object both hands work on. */}
           <ellipse cx="282" cy="292" rx="40" ry="9" fill="oklch(8% 0.01 70 / 0.55)" />
           <path d="M252 214 L256 286 Q282 296 308 286 L312 214 Z" fill="url(#lx-cup)" />

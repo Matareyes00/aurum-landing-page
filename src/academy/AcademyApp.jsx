@@ -1,39 +1,63 @@
-import { Card, Stepper } from '../ui'
+import { useEffect, useRef, useState } from 'react'
 import { LeadForm } from '../forms/LeadForm'
 import { BookCall } from '../forms/BookCall'
 import { CONTACT_EMAIL as CONTACT } from '../forms/submitLead'
+import { CursorLight, Reveal, usePageEffects } from '../landing/effects'
 
-/* Academy public page (Fase 3). English only, design system only.
+/* Academy public page. English only. Same visual language as the landing
+   (`src/landing/landing.css`); what is specific to this page is in `academy.css`.
    The demo portal (/academy/app/) exists only in dev or the internal demo build. */
 const PORTAL_DEMO = import.meta.env.DEV || import.meta.env.VITE_PORTAL_DEMO === '1'
 
-const TRACKS = [
+const NAV = [
+  { href: '#program', label: 'Program' },
+  { href: '#how', label: 'How it works' },
+  { href: '#certificate', label: 'Certificate' },
+  { href: '#faq', label: 'Questions' },
+  ...(PORTAL_DEMO ? [{ href: '/academy/app/', label: 'Classroom' }] : []),
+]
+
+const AT_A_GLANCE = ['Free courses', 'Paid calibration time', 'Remote']
+
+const LAYERS = [
   {
-    tag: 'Layer 01',
-    title: 'Foundations',
+    title: 'Foundations.',
     body: 'How AI teams use human data, working from a guideline, confidentiality and the basics of quality.',
     meta: 'Required for everyone',
   },
   {
-    tag: 'Layer 02',
-    title: 'Domain tracks',
+    title: 'Domain tracks.',
     body: 'Egocentric video, generative video and evals: the error types and judgment calls of each domain.',
     meta: 'Pick a domain',
   },
   {
-    tag: 'Layer 03',
-    title: 'Project calibration',
+    title: 'Project calibration.',
     body: 'Before any project, a short course on that project’s guideline and a calibration round against its gold set.',
     meta: 'Before every project',
   },
 ]
 
 const PATH = [
-  { id: 'track', label: 'Layer', hint: 'Foundations first' },
-  { id: 'course', label: 'Course', hint: 'Short modules' },
-  { id: 'quiz', label: 'Quiz', hint: 'Check each module' },
-  { id: 'practice', label: 'Practice', hint: 'Against a gold set' },
-  { id: 'certificate', label: 'Certificate', hint: 'Verifiable ID' },
+  { label: 'Apply', body: 'Leave your details. We write to you when applications for the cohort open.' },
+  { label: 'Calibrate', body: 'Short modules with a quiz, then practice tasks checked against a gold set, with feedback.' },
+  { label: 'Review', body: 'The final assessment: a guideline you have not seen, scored against our gold set.' },
+  { label: 'Get certified', body: 'A certificate that shows your score, with an ID and a public verification page.' },
+]
+
+/* Hero visual: one practice round, the reviewer's call next to the gold set. */
+const ROUND = [
+  { item: 'Step boundary', call: 'Minor', gold: 'Minor' },
+  { item: 'Hand label', call: 'Major', gold: 'Major' },
+  { item: 'Object label', call: 'Pass', gold: 'Minor' },
+  { item: 'Caption timing', call: 'Minor', gold: 'Minor' },
+  { item: 'Missing step', call: 'Major', gold: 'Major' },
+]
+
+const CERT_POINTS = [
+  'Pass the quizzes of your courses. Retries are allowed.',
+  'Reach the bar in the final assessment, scored against our gold set.',
+  'Catch the Major errors: a missed Major weighs more than a Minor.',
+  'Every certificate has an ID and a public verification page.',
 ]
 
 const FAQ = [
@@ -73,121 +97,230 @@ const APPLY_FIELDS = [
   { name: 'background', label: 'Background', type: 'select', hint: 'Optional', placeholder: 'Choose one', options: BACKGROUND_OPTIONS },
 ]
 
-function Section({ id, eyebrow, title, intro, children }) {
+function useScrolled(offset = 40) {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > offset)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [offset])
+  return scrolled
+}
+
+const Arrow = () => (
+  <svg className="lx-arrow" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M5 11l6-6M6 5h5v5" />
+  </svg>
+)
+
+function Eyebrow({ children, dot }) {
   return (
-    <section id={id} className="lp-section" aria-labelledby={`${id}-title`}>
-      <div className="lp-container">
-        <header className="lp-section-head">
-          {eyebrow && <p className="ds-eyebrow">{eyebrow}</p>}
-          <h2 className="ds-h1" id={`${id}-title`}>
-            {title}
-          </h2>
-          {intro && <p className="ds-lead">{intro}</p>}
-        </header>
-        {children}
+    <p className="lx-eyebrow">
+      {dot && <span className="lx-eyebrow-dot" aria-hidden="true" />}
+      {children}
+    </p>
+  )
+}
+
+function SectionHead({ id, eyebrow, title, lead }) {
+  return (
+    <header className="lx-head">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <Reveal parts={title} className="lx-h2" id={`${id}-title`} />
+      {lead && <p className="lx-lead" data-reveal>{lead}</p>}
+    </header>
+  )
+}
+
+function ApplyLink({ children = 'Apply to the next cohort', size = 'lg' }) {
+  return (
+    <a className={`ds-btn ds-btn--primary ds-btn--${size}`} href="#apply" data-magnetic>
+      {children}
+      <Arrow />
+    </a>
+  )
+}
+
+function CalibrationRound() {
+  return (
+    <div className="lx-qc lxa-round" aria-hidden="true">
+      <div className="lxa-round-top">
+        <span>Practice round</span>
+        <span>Your call · Gold set</span>
       </div>
-    </section>
+      <ul className="lxa-round-rows">
+        {ROUND.map((row, index) => {
+          const match = row.call === row.gold
+          return (
+            <li key={row.item} className={match ? 'is-match' : 'is-miss'} style={{ '--i': index }}>
+              <span className="lxa-round-item">{row.item}</span>
+              <span className={`lxa-call is-${row.call.toLowerCase()}`}>{row.call}</span>
+              <span className={`lxa-call is-${row.gold.toLowerCase()}`}>{row.gold}</span>
+              <svg viewBox="0 0 16 16">
+                <path d={match ? 'M3 8.5l3.2 3L13 4.5' : 'M4 4l8 8M12 4l-8 8'} />
+              </svg>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="lxa-round-foot">
+        <div className="lxa-round-bar">
+          {ROUND.map((row, index) => (
+            <span key={row.item} className={row.call === row.gold ? '' : 'is-miss'} style={{ '--i': index }} />
+          ))}
+        </div>
+        <div className="lx-qc-meta">
+          <span>Agreement with the gold set</span>
+          <span>Rule to review: object label</span>
+        </div>
+      </div>
+    </div>
   )
 }
 
 export default function AcademyApp() {
+  const scrolled = useScrolled()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const rootRef = useRef(null)
+  usePageEffects(rootRef)
+
   return (
-    <div className="ds-root lp">
-      <a className="lp-skip" href="#main">
+    <div className="ds-root lx lxa" ref={rootRef}>
+      <CursorLight />
+      <div className="lx-grain" aria-hidden="true" />
+      <a className="lx-skip" href="#main">
         Skip to content
       </a>
-      <nav className="lp-nav is-scrolled" aria-label="Main">
-        <div className="lp-container lp-nav-inner">
-          <a className="lp-brand acad-brand" href="/" aria-label="Aurum home">
-            <img src="/brand/aurum-lockup.svg" alt="Aurum" />
-            <span className="acad-brand-sub">Academy</span>
+
+      <div className="lx-nav-wrap">
+        <nav className={`lx-shell lx-nav ${scrolled || menuOpen ? 'is-scrolled' : ''}`} aria-label="Main">
+          <a className="lx-brand lxa-brand" href="/" aria-label="Aurum home">
+            <img src="/brand/aurum-lockup.svg" alt="Aurum" width="124" height="32" />
+            <span>Academy</span>
           </a>
-          <div className="acad-menu">
-            <a className="lp-menu-link acad-menu-hide" href="#program">
-              Program
-            </a>
-            {PORTAL_DEMO && (
-              <a className="lp-menu-link acad-menu-hide" href="/academy/app/">
-                Classroom
-              </a>
-            )}
-            <a className="ds-btn ds-btn--primary ds-btn--sm" href="#apply">
-              Apply
-            </a>
+          <div className="lx-nav-links">
+            {NAV.map((item) => (
+              <a key={item.href} href={item.href}>{item.label}</a>
+            ))}
           </div>
+          <div className="lx-nav-actions">
+            <ApplyLink size="sm">Apply</ApplyLink>
+            <button
+              type="button"
+              className="lx-menu-btn"
+              aria-expanded={menuOpen}
+              aria-controls="lx-menu"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <span aria-hidden="true" className={menuOpen ? 'is-open' : ''} />
+            </button>
+          </div>
+        </nav>
+        <div id="lx-menu" className="lx-shell lx-menu" hidden={!menuOpen}>
+          {NAV.map((item) => (
+            <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>
+          ))}
+          <a href="/">For AI teams</a>
         </div>
-      </nav>
+      </div>
 
       <main id="main">
-        <header className="lp-hero acad-hero" id="top">
-          <div className="lp-container">
-            <div className="lp-hero-copy acad-hero-copy">
-              <p className="ds-eyebrow">Aurum Academy · Cohort 001</p>
-              <h1 className="ds-display">Learn to review AI training data.</h1>
-              <p className="ds-lead">
+        <header className="lx-hero" id="top">
+          <div className="lx-aurora" aria-hidden="true" />
+          <div className="lx-shell lx-hero-grid">
+            <div className="lx-hero-copy">
+              <Eyebrow dot>Aurum Academy · Cohort 001</Eyebrow>
+              <Reveal as="h1" className="lx-h1" parts={['Learn to review', { em: 'AI training data.' }]} />
+              <p className="lx-lead lx-hero-lead" data-reveal>
                 A cohort-based program for human data quality. Learn the guidelines and error taxonomies AI teams
                 use, calibrate against a gold set, and earn a certificate that shows your score.
               </p>
-              <div className="lp-actions">
-                <a className="ds-btn ds-btn--primary ds-btn--lg" href="#apply">
-                  Apply to the next cohort
-                </a>
-                <a className="ds-btn ds-btn--ghost ds-btn--lg" href="#program">
-                  See the program →
-                </a>
+              <div className="lx-actions" data-reveal>
+                <ApplyLink />
+                <a className="ds-btn ds-btn--secondary ds-btn--lg" href="#program">See the program</a>
               </div>
-              <ul className="lp-proof" aria-label="Program at a glance">
-                <li>Free courses</li>
-                <li>Paid calibration time</li>
-                <li>Remote</li>
+              <ul className="lxa-glance" aria-label="Program at a glance" data-reveal>
+                {AT_A_GLANCE.map((item) => <li key={item}>{item}</li>)}
               </ul>
+            </div>
+            <div className="lx-hero-visual" data-reveal>
+              <CalibrationRound />
             </div>
           </div>
         </header>
 
-        <Section
-          id="program"
-          eyebrow="The program"
-          title="Three layers, one standard."
-          intro="Everyone starts with the foundations. Then you specialize in a domain, and calibrate on each project before you work on it."
-        >
-          <div className="lp-grid lp-grid--3">
-            {TRACKS.map((t) => (
-              <Card key={t.tag} className="lp-domain">
-                <p className="ds-eyebrow">{t.tag}</p>
-                <h3 className="lp-card-title">{t.title}</h3>
-                <p className="lp-card-body">{t.body}</p>
-                <p className="ds-meta">{t.meta}</p>
-              </Card>
+        <section id="program" className="lx-shell lx-section lx-academy" aria-labelledby="program-title">
+          <div>
+            <SectionHead
+              id="program"
+              eyebrow="The program"
+              title="Three layers, one standard."
+              lead="Everyone starts with the foundations. Then you specialize in a domain, and calibrate on each project before you work on it."
+            />
+            <p className="lx-note" data-reveal>
+              The courses are free. Calibration time is paid; the rate is shared with every applicant before they start.
+            </p>
+          </div>
+          <ol className="lx-layers" data-reveal="stagger">
+            {LAYERS.map((layer, index) => (
+              <li key={layer.title} className="lx-layer" style={{ '--i': index }}>
+                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 className="lx-card-title">{layer.title}</h3>
+                  <p className="lx-card-body">{layer.body}</p>
+                  <p className="lxa-layer-meta">{layer.meta}</p>
+                </div>
+              </li>
             ))}
-          </div>
-        </Section>
+          </ol>
+        </section>
 
-        <Section
-          id="how"
-          eyebrow="How it works"
-          title="From first module to certificate."
-          intro="Each course is a short sequence of modules with a quiz. Practice tasks are checked against a gold set and give you feedback; only the final assessment counts."
-        >
-          <div className="lp-cohort">
-            <Stepper steps={PATH} current={0} label="Learning path" />
-          </div>
-        </Section>
+        <section id="how" className="lx-shell lx-section" aria-labelledby="how-title">
+          <SectionHead
+            id="how"
+            eyebrow="How it works"
+            title="From first module to certificate."
+            lead="Each course is a short sequence of modules with a quiz. Practice tasks are checked against a gold set and give you feedback; only the final assessment counts."
+          />
+          <ol className="lx-flow" data-reveal="stagger">
+            {PATH.map((step, index) => (
+              <li key={step.label} style={{ '--i': index }}>
+                <span className="lx-flow-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <h3 className="lx-card-title">{step.label}</h3>
+                <p className="lx-card-body">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-        <Section
-          id="certificate"
-          eyebrow="First certification"
-          title="Reviewer L1 — calibrated."
-          intro="Issued after the final assessment of a cohort: a guideline you have not seen, scored against our gold set."
-        >
-          <div className="acad-cert-grid">
-            <Card className="acad-cert">
-              <div className="acad-cert-head">
-                <img src="/brand/aurum-symbol.svg" alt="" width="32" height="32" />
-                <p className="ds-eyebrow">Certificate · sample</p>
+        <section id="certificate" className="lx-shell lx-section lx-report lxa-cert" aria-labelledby="certificate-title">
+          <div>
+            <SectionHead
+              id="certificate"
+              eyebrow="First certification"
+              title={['Reviewer L1,', { em: 'calibrated.' }]}
+              lead="Issued after the final assessment of a cohort: a guideline you have not seen, scored against our gold set."
+            />
+            <ul className="lx-checks lxa-cert-points" data-reveal="stagger">
+              {CERT_POINTS.map((point, index) => (
+                <li key={point} style={{ '--i': index }}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" /></svg>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="lx-paper-wrap">
+            <div className="ds-root lx-paper lxa-cert-paper" data-theme="paper" data-straighten>
+              <div className="lx-paper-top">
+                <img src="/brand/aurum-lockup-paper.svg" alt="Aurum" width="93" height="24" />
+                <span>Certificate · sample</span>
               </div>
-              <h3 className="ds-h2">Reviewer L1</h3>
-              <dl className="acad-cert-meta">
+              <p className="lx-paper-label">This certifies the level</p>
+              <h3 className="lxa-cert-title">Reviewer L1</h3>
+              <dl className="lxa-cert-meta">
                 <div>
                   <dt>Domain</dt>
                   <dd>Sample domain</dd>
@@ -203,65 +336,72 @@ export default function AcademyApp() {
                   </dd>
                 </div>
               </dl>
-            </Card>
-            <ul className="acad-checklist">
-              <li>Pass the quizzes of your courses. Retries are allowed.</li>
-              <li>Reach the bar in the final assessment, scored against our gold set.</li>
-              <li>Catch the Major errors: a missed Major weighs more than a Minor.</li>
-              <li>Every certificate has an ID and a public verification page.</li>
-            </ul>
+              <span className="lxa-cert-seal" aria-hidden="true">
+                <img src="/brand/aurum-symbol.svg" alt="" width="36" height="36" />
+              </span>
+            </div>
           </div>
-        </Section>
+        </section>
 
-        <Section id="faq" eyebrow="Questions" title="Before you apply.">
-          <dl className="acad-faq">
-            {FAQ.map((f) => (
-              <div key={f.q} className="acad-faq-item">
-                <dt>{f.q}</dt>
-                <dd>{f.a}</dd>
+        <section id="faq" className="lx-shell lx-section" aria-labelledby="faq-title">
+          <SectionHead id="faq" eyebrow="Questions" title="Before you apply." />
+          <dl className="lxa-faq" data-reveal="stagger">
+            {FAQ.map((item, index) => (
+              <div key={item.q} className="lx-spot lxa-faq-item" style={{ '--i': index }}>
+                <dt>{item.q}</dt>
+                <dd>{item.a}</dd>
               </div>
             ))}
           </dl>
-        </Section>
+        </section>
 
-        <section className="lp-final" id="apply" aria-labelledby="apply-title">
-          <div className="lp-container acad-apply">
-            <div className="acad-apply-copy">
-              <p className="ds-eyebrow">Apply</p>
-              <h2 className="ds-h1" id="apply-title">
-                Join cohort 001.
-              </h2>
-              <p className="ds-lead">
-                Small cohorts and a clear bar for certification. Leave your details and we will
-                write to you when applications open.
+        <section className="lx-pilot" id="apply" aria-labelledby="apply-title">
+          <div className="lx-pilot-glow" aria-hidden="true" />
+          <div className="lx-shell">
+            <header className="lx-pilot-head">
+              <Eyebrow dot>Apply</Eyebrow>
+              <Reveal parts={['Join', { em: 'cohort 001.' }]} className="lx-h2 lx-h2--xl" id="apply-title" />
+              <p className="lx-lead" data-reveal>
+                Small cohorts and a clear bar for certification. Leave your details and we will write to you when
+                applications open.
               </p>
-              <div className="lp-actions">
-                <BookCall label="Book a call first" subject="Aurum Academy — book a call" />
+            </header>
+            <div className="lx-pilot-grid">
+              <div data-reveal>
+                <ol className="lx-path lxa-path" aria-label="How the cohort works">
+                  {PATH.map((step) => <li key={step.label}>{step.label}</li>)}
+                </ol>
+                <ul className="lxa-glance" aria-label="Program at a glance">
+                  {AT_A_GLANCE.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+                <div className="lx-actions">
+                  <BookCall label="Book a call first" subject="Aurum Academy — book a call" />
+                </div>
+              </div>
+              <div className="lx-spot lx-form" data-reveal>
+                <LeadForm
+                  kind="academy-application"
+                  subject="Aurum Academy — cohort application"
+                  fields={APPLY_FIELDS}
+                  submitLabel="Apply to the next cohort"
+                  successTitle="Application received."
+                  successBody="Thank you. We will write to you when applications for the cohort open."
+                />
               </div>
             </div>
-            <Card className="acad-apply-card">
-              <LeadForm
-                kind="academy-application"
-                subject="Aurum Academy — cohort application"
-                fields={APPLY_FIELDS}
-                submitLabel="Apply to the next cohort"
-                successTitle="Application received."
-                successBody="Thank you. We will write to you when applications for the cohort open."
-              />
-            </Card>
           </div>
         </section>
       </main>
 
-      <footer className="lp-footer">
-        <div className="lp-container lp-footer-inner">
-          <img src="/brand/aurum-lockup.svg" alt="Aurum" className="lp-footer-logo" />
-          <nav aria-label="Footer" className="lp-footer-links">
+      <footer className="lx-footer">
+        <div className="lx-shell lx-footer-inner">
+          <img src="/brand/aurum-lockup.svg" alt="Aurum" width="93" height="24" />
+          <nav aria-label="Footer">
             <a href="/">For AI teams</a>
             <a href="#program">Program</a>
             <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
           </nav>
-          <p className="ds-meta">© 2026 Aurum</p>
+          <p>© 2026 Aurum</p>
         </div>
       </footer>
     </div>

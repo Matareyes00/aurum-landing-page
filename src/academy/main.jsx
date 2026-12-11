@@ -2,7 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import AcademyApp from './AcademyApp'
 import '../ui/ui.css'
-import '../styles/landing.css'
+import '../landing/landing.css'
 import './academy.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
