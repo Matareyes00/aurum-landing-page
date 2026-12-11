@@ -76,13 +76,21 @@ body { margin: 0; background: var(--surface-0); }
 .lx-text-link:hover span { transform: translateX(4px); }
 .lx-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
 
-/* ---------- Reveals: fast enough to read, never a bounce ---------- */
-.lx-w { display: inline-block; opacity: 0; filter: blur(8px); transform: translateY(12px); transition: opacity 0.55s ease-out, filter 0.55s ease-out, transform 0.7s var(--lx-ease); transition-delay: calc(var(--i, 0) * 40ms); }
-.is-in > .lx-w, .is-in > span > .lx-w { opacity: 1; filter: none; transform: none; }
-[data-reveal='true'] { opacity: 0; transform: translateY(14px); transition: opacity 0.7s ease-out 0.12s, transform 0.9s var(--lx-ease) 0.12s; }
-[data-reveal].is-in { opacity: 1; transform: none; }
-[data-reveal='stagger'] > * { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease-out, transform 0.9s var(--lx-ease); transition-delay: calc(var(--i, 0) * 90ms); }
-[data-reveal='stagger'].is-in > * { opacity: 1; transform: none; }
+/* ---------- Reveals: fast enough to read, never a bounce ----------
+   Nothing is hidden until JS is running (`.is-ready`, set in effects.jsx), so the
+   prerendered page is readable at first paint. The hero never waits for JS: its
+   reveal is a CSS animation that starts with the first paint and ends within 500ms. */
+.is-ready .lx-w { display: inline-block; opacity: 0; filter: blur(8px); transform: translateY(12px); transition: opacity 0.55s ease-out, filter 0.55s ease-out, transform 0.7s var(--lx-ease); transition-delay: calc(var(--i, 0) * 40ms); }
+.is-ready .is-in > .lx-w, .is-ready .is-in > span > .lx-w { opacity: 1; filter: none; transform: none; }
+.is-ready [data-reveal='true'] { opacity: 0; transform: translateY(14px); transition: opacity 0.7s ease-out 0.12s, transform 0.9s var(--lx-ease) 0.12s; }
+.is-ready [data-reveal].is-in { opacity: 1; transform: none; }
+.is-ready [data-reveal='stagger'] > * { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease-out, transform 0.9s var(--lx-ease); transition-delay: calc(var(--i, 0) * 90ms); }
+.is-ready [data-reveal='stagger'].is-in > * { opacity: 1; transform: none; }
+.lx-w { display: inline-block; }
+.lx-hero .lx-w, .lx-hero [data-reveal] { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; animation: lx-hero-in 0.32s ease-out both; }
+.lx-hero .lx-w { animation-delay: calc(var(--i, 0) * 20ms); }
+.lx-hero [data-reveal] { animation-duration: 0.4s; animation-delay: 0.08s; }
+@keyframes lx-hero-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* ---------- Nav: a floating pill after 40px ---------- */
 .lx-nav-wrap { position: fixed; inset: 0 0 auto; z-index: 40; padding-top: 20px; }
@@ -171,8 +179,8 @@ body { margin: 0; background: var(--surface-0); }
 .lx-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 
 .lx-flow { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; margin-top: 60px !important; }
-.lx-flow::before { content: ''; position: absolute; top: 19px; left: 19px; right: 0; height: 1px; background: linear-gradient(90deg, var(--gold), color-mix(in oklab, var(--gold) 25%, transparent)); transform: scaleX(0); transform-origin: left; transition: transform 2.2s var(--lx-ease) 0.2s; opacity: 1 !important; }
-.lx-flow.is-in::before { transform: scaleX(1); }
+.lx-flow::before { content: ''; position: absolute; top: 19px; left: 19px; right: 0; height: 1px; background: linear-gradient(90deg, var(--gold), color-mix(in oklab, var(--gold) 25%, transparent)); transform-origin: left; transition: transform 2.2s var(--lx-ease) 0.2s; opacity: 1 !important; }
+.is-ready .lx-flow:not(.is-in)::before { transform: scaleX(0); }
 .lx-flow-num { position: relative; display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 24px; border: 1px solid var(--lx-line-strong); border-radius: 50%; background: var(--surface-0); font: 11px var(--font-mono); color: var(--gold); }
 .lx-flow .lx-card-body { margin-top: 12px !important; }
 
@@ -187,12 +195,12 @@ body { margin: 0; background: var(--surface-0); }
 .lx-chart-bar { stroke: var(--ivory); stroke-opacity: 0.55; stroke-dasharray: 4 6; fill: none; }
 .lx-chart-label { font: 10px var(--font-mono); letter-spacing: 0.08em; fill: var(--lx-subtle); }
 .lx-chart-label--bar { fill: var(--text-secondary); }
-.lx-chart-area { fill: color-mix(in oklab, var(--gold) 9%, transparent); opacity: 0; transition: opacity 1.2s ease-out 1.6s; }
-.lx-chart-line { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s var(--lx-ease) 0.3s; }
-.lx-chart-dot { fill: var(--surface-1); stroke: var(--gold); stroke-width: 1.6; opacity: 0; transition: opacity 0.5s ease-out; transition-delay: calc(0.4s + var(--i) * 0.42s); }
+.lx-chart-area { fill: color-mix(in oklab, var(--gold) 9%, transparent); transition: opacity 1.2s ease-out 1.6s; }
+.lx-chart-line { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; transition: stroke-dashoffset 2.2s var(--lx-ease) 0.3s; }
+.lx-chart-dot { fill: var(--surface-1); stroke: var(--gold); stroke-width: 1.6; transition: opacity 0.5s ease-out; transition-delay: calc(0.4s + var(--i) * 0.42s); }
 .lx-chart-dot.is-over { fill: var(--gold); }
-.lx-chart.is-in .lx-chart-line { stroke-dashoffset: 0; }
-.lx-chart.is-in .lx-chart-area, .lx-chart.is-in .lx-chart-dot { opacity: 1; }
+.is-ready .lx-chart:not(.is-in) .lx-chart-line { stroke-dashoffset: 1; }
+.is-ready .lx-chart:not(.is-in) .lx-chart-area, .is-ready .lx-chart:not(.is-in) .lx-chart-dot { opacity: 0; }
 
 /* ---------- Sample report: paper that straightens as it scrolls in ---------- */
 .lx-report { display: grid; grid-template-columns: 0.9fr 1.2fr; align-items: center; gap: 70px; }
@@ -316,8 +324,8 @@ body { margin: 0; background: var(--surface-0); }
   .lx-flow li { position: relative; padding: 0 0 34px 60px; }
   .lx-flow li:last-child { padding-bottom: 0; }
   .lx-flow .lx-flow-num { position: absolute; left: 0; top: -8px; margin: 0; }
-  .lx-flow::before { display: block; top: 0; bottom: 0; left: 19px; right: auto; width: 1px; height: auto; background: linear-gradient(180deg, var(--gold), color-mix(in oklab, var(--gold) 20%, transparent)); transform: scaleY(0); transform-origin: top; }
-  .lx-flow.is-in::before { transform: scaleY(1); }
+  .lx-flow::before { display: block; top: 0; bottom: 0; left: 19px; right: auto; width: 1px; height: auto; background: linear-gradient(180deg, var(--gold), color-mix(in oklab, var(--gold) 20%, transparent)); transform-origin: top; }
+  .is-ready .lx-flow:not(.is-in)::before { transform: scaleY(0); }
   .lx-paper { padding: 20px; }
   .lx-findings th:first-child, .lx-findings td:first-child { display: none; }
   .lx-layer { padding: 22px; }
@@ -334,6 +342,7 @@ body { margin: 0; background: var(--surface-0); }
   .lx-cursor-light { display: none; }
   .lx-grain, .lx-aurora, .lx-aurora::before, .lx-marquee-track, .lx-playhead, .lx-bbox { animation: none; }
   .lx-w, [data-reveal], [data-reveal] > *, .lx-flow::before, .lx-chart-line, .lx-chart-area, .lx-chart-dot, .lx-layer, .lx .ds-btn { transition: none !important; }
+  .lx-hero .lx-w, .lx-hero [data-reveal] { animation: none; }
   .lx-playhead { left: 46%; }
   .lx-flag--major { opacity: 1; animation: none; }
   .lx-flag--minor { display: none; }

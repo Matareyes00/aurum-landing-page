@@ -1,3 +1,9 @@
+/* Fonts: served from this site (latin subset, SIL OFL, licences in /fonts/).
+   `swap` shows the text at once in the fallback and changes it when the font arrives. */
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/geist-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Geist Mono'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/geist-mono-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('/fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); }
+
 /* ==========================================================================
    Aurum — design tokens (Fase 2)
    Fuente única para la landing, la Academy y el portal. Reglas en DESIGN.md.

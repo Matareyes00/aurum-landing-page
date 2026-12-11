@@ -79,10 +79,16 @@ export function usePageEffects(rootRef) {
     const reduced = prefersReducedMotion()
     const cleanups = []
 
+    // The page arrives prerendered and fully visible. Only now, with JS running,
+    // do the elements still below the fold wait for their reveal (`.is-ready`
+    // switches the hidden states on); what is already on screen stays as it is.
     const revealed = [...root.querySelectorAll('[data-reveal]')]
     if (reduced || typeof IntersectionObserver === 'undefined') {
       revealed.forEach((node) => node.classList.add('is-in'))
     } else {
+      const fold = window.innerHeight * 0.94
+      revealed.forEach((node) => { if (node.getBoundingClientRect().top < fold) node.classList.add('is-in') })
+      root.classList.add('is-ready')
       const observer = new IntersectionObserver(
         (entries) => entries.forEach((entry) => {
           if (!entry.isIntersecting) return
@@ -91,7 +97,7 @@ export function usePageEffects(rootRef) {
         }),
         { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
       )
-      revealed.forEach((node) => observer.observe(node))
+      revealed.filter((node) => !node.classList.contains('is-in')).forEach((node) => observer.observe(node))
       cleanups.push(() => observer.disconnect())
     }
 
