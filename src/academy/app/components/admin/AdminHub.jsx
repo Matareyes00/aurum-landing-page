@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { navigate } from '../../router'
-import { COURSES, assignCourse, getAssignments, unassignCourse, updateUserRole } from '../../data'
+import { COURSES, assignCourse, getAssignments, getPackProgress, setPackProgress, unassignCourse, updateUserRole } from '../../data'
+import { PACKS } from '../../content'
 import { getEvaluation, reviewEvaluation } from '../../evaluations'
 import { useDb } from '../../store'
 import {
@@ -43,6 +44,13 @@ function PeopleAdmin({ db }) {
       <header><div className="admin-person-id"><Avatar name={user.name} size={44} /><div><h2>{user.name}</h2><span>{user.craft} · @{user.username}</span></div></div><div className="admin-person-stats"><span><strong>{assignedTasks}</strong> {t.tasks}</span><span><strong>{submissions}</strong> {t.sent}</span><select value={user.role} onChange={(event) => updateUserRole(user.id, event.target.value)}><option value="student">{t.roleStudent}</option><option value="expert">{t.roleExpert}</option></select></div></header>
       <div className="admin-assignment-band"><h3>{t.enabledWorkflows}</h3><div className="assignment-grid">{WORKFLOWS.map((workflow) => <Toggle key={workflow.id} checked={workflows.has(workflow.id)} label={`WF${String(workflow.number).padStart(2, '0')} · ${workflow.title}`} onChange={(checked) => setWorkflowAssignment(user.id, workflow.id, checked)} />)}</div></div>
       <div className="admin-assignment-band"><h3>{t.courses}</h3><div className="assignment-grid assignment-grid--courses">{COURSES.map((course) => <Toggle key={course.id} checked={courses.has(course.id)} label={course.title} onChange={(checked) => checked ? assignCourse(user.id, course.id) : unassignCourse(user.id, course.id)} />)}</div></div>
+      {PACKS.length ? <div className="admin-assignment-band"><h3>{t.packs}</h3><div className="assignment-grid assignment-grid--courses">{PACKS.flatMap((pack) => {
+        const progress = getPackProgress(user.id, pack.id)
+        return [
+          <Toggle key={pack.id} checked={progress.invited} label={`${pack.title} · ${t.packInvited}`} onChange={(invited) => setPackProgress(user.id, pack.id, { invited })} />,
+          <Toggle key={`${pack.id}-cal`} checked={progress.calibrationDone} label={`${pack.title} · ${t.packCalibration}`} onChange={(calibrationDone) => setPackProgress(user.id, pack.id, { calibrationDone })} />,
+        ]
+      })}</div></div> : null}
     </section>
   })}</div>
 }
@@ -122,7 +130,7 @@ function TaskEditor({ db, taskId }) {
     <label className="wf-field"><span>{t.prompt}</span><textarea rows="4" value={form.prompt} onChange={(event) => setForm({ ...form, prompt: event.target.value })} /></label>
     <div className="wf-field-row"><label className="wf-field"><span>{t.objective}</span><textarea rows="3" value={form.objective} onChange={(event) => setForm({ ...form, objective: event.target.value })} /></label><label className="wf-field"><span>{t.priority}</span><textarea rows="3" value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value })} /></label></div>
     <div className="admin-subhead"><h3>{t.outputsHead}</h3><button className="wf-btn wf-btn--small" type="button" onClick={addOutput}><IconPlus size={14} /> {t.output}</button></div>
-    <div className="output-editor-list">{form.outputs.map((output, index) => <div className="output-editor" key={`${output.id}-${index}`}><label><span>{t.label}</span><input value={output.label} onChange={(event) => patchOutput(index, { label: event.target.value })} /></label><label className="output-url"><span>{t.sourceUrl}</span><input value={output.src} onChange={(event) => patchOutput(index, { src: event.target.value })} placeholder="/academy/media/video.mp4" /></label><label><span>{t.fps}</span><input type="number" value={output.fps} onChange={(event) => patchOutput(index, { fps: Number(event.target.value) })} /></label><label><span>{t.width}</span><input type="number" value={output.width} onChange={(event) => patchOutput(index, { width: Number(event.target.value) })} /></label><label><span>{t.height}</span><input type="number" value={output.height} onChange={(event) => patchOutput(index, { height: Number(event.target.value) })} /></label><button type="button" className="icon-danger" onClick={() => setForm({ ...form, outputs: form.outputs.filter((_, itemIndex) => itemIndex !== index) })}><IconTrash size={15} /></button></div>)}</div>
+    <div className="output-editor-list">{form.outputs.map((output, index) => <div className="output-editor" key={`${output.id}-${index}`}><label><span>{t.label}</span><input value={output.label} onChange={(event) => patchOutput(index, { label: event.target.value })} /></label><label className="output-url"><span>{t.sourceUrl}</span><input value={output.src} onChange={(event) => patchOutput(index, { src: event.target.value })} placeholder="/academy/media/video.mp4" /></label><label className="output-url"><span>{t.proxyUrl}</span><input value={output.proxySrc || ''} onChange={(event) => patchOutput(index, { proxySrc: event.target.value })} placeholder="/academy/media/video-360p.mp4" /></label><label><span>{t.fps}</span><input type="number" value={output.fps} onChange={(event) => patchOutput(index, { fps: Number(event.target.value) })} /></label><label><span>{t.width}</span><input type="number" value={output.width} onChange={(event) => patchOutput(index, { width: Number(event.target.value) })} /></label><label><span>{t.height}</span><input type="number" value={output.height} onChange={(event) => patchOutput(index, { height: Number(event.target.value) })} /></label><button type="button" className="icon-danger" onClick={() => setForm({ ...form, outputs: form.outputs.filter((_, itemIndex) => itemIndex !== index) })}><IconTrash size={15} /></button></div>)}</div>
     <div className="admin-subhead"><h3>{t.assignEvaluators}</h3></div><div className="assignment-grid assignment-grid--courses">{evaluators.map((user) => <Toggle key={user.id} checked={form.assignedUserIds?.includes(user.id)} label={`${user.name} · ${user.role}`} onChange={() => toggleUser(user.id)} />)}</div>
     <button className="wf-btn wf-btn--gold" type="button" onClick={save}><IconSave size={15} /> {t.saveTask}</button>
   </div>

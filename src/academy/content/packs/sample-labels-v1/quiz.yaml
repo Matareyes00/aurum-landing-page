@@ -1,0 +1,44 @@
+quiz:
+  pass_mark: 0.8
+  questions:
+    - id: sp-q01
+      rule: SP-R01
+      type: single
+      prompt: "Which time follows the rule of this pack?"
+      options:
+        a: "64.5"
+        b: "01:04.5"
+        c: "1:4"
+      answer: b
+      explanation: "Times are written as mm:ss.d. 64.5 was right in the base guideline only."
+    - id: sp-q02
+      rule: SP-R02
+      type: single
+      prompt: "A step starts 0.4 s late. In this pack, is it an error?"
+      options:
+        a: "No, it is inside the tolerance"
+        b: "Yes, a Minor"
+        c: "Yes, a Major"
+      answer: b
+      explanation: "The tolerance went from 0.5 s to 0.2 s. A 0.4 s difference is now a Minor."
+    - id: sp-q03
+      rule: SP-R03
+      type: true_false
+      prompt: "With one cup on the table, the label must name its colour."
+      answer: false
+      explanation: "The colour is needed only when two objects of the same kind are visible."
+    - id: sp-q04
+      rule: SP-R03
+      type: single
+      prompt: "A red and a blue cup are on the table. The label says 'pick up cup'. Which severity?"
+      options:
+        a: "Major"
+        b: "Minor"
+      answer: a
+      explanation: "The reader cannot tell which cup was used, so the data says less than it should."
+    - id: sp-q05
+      rule: SP-R05
+      type: true_false
+      prompt: "In this pack, a label with no comment is an error."
+      answer: false
+      explanation: "The base guideline asked for a comment. This pack removed that rule."

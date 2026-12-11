@@ -1,119 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import Quiz from './Quiz'
 import { navigate } from '../router'
-import { useDb, courseById, getAssignments, getProgress, setProgress, resetProgress, recordQuizAttempt, courseCompletion } from '../data'
-import { scoreQuiz, trackById } from '../content'
+import { useDb, courseById, getAssignments, getProgress, setProgress, resetProgress, recordQuizAttempt, saveQuizDraft, courseCompletion } from '../data'
+import { trackById } from '../content'
 import { Button, Card, Modal, ProgressBar, Tag } from '../../../ui'
 import { IconCheck, IconLock, IconArrowLeft } from '../icons'
 import { PLAYER } from '../copy'
-
-const percent = (value) => Math.round(value * 100)
-
-function Question({ question, index, chosen, result, onToggle }) {
-  const t = PLAYER
-  const multi = question.type === 'multi'
-  const checked = Boolean(result)
-  return (
-    <fieldset className={`learn-question ${checked ? (result.correct ? 'is-correct' : 'is-wrong') : ''}`}>
-      <legend>
-        <span className="learn-question-n">{index + 1}</span>
-        {question.prompt}
-      </legend>
-      {multi ? <p className="learn-question-hint">{t.multiHint}</p> : null}
-      <div className="learn-options">
-        {Object.entries(question.options).map(([key, label]) => (
-          <label key={key} className={`learn-option ${chosen.includes(key) ? 'is-chosen' : ''}`}>
-            <input
-              type={multi ? 'checkbox' : 'radio'}
-              name={question.id}
-              checked={chosen.includes(key)}
-              disabled={checked}
-              onChange={() => onToggle(question, key)}
-            />
-            <span>{label}</span>
-          </label>
-        ))}
-      </div>
-      {checked ? (
-        <p className="learn-question-feedback" role="status">
-          <strong>{result.correct ? t.correct : t.incorrect}.</strong> {question.explanation}
-        </p>
-      ) : null}
-    </fieldset>
-  )
-}
-
-function Quiz({ module, record, onAttempt }) {
-  const t = PLAYER
-  const [answers, setAnswers] = useState({})
-  const [outcome, setOutcome] = useState(null)
-  const quiz = module.quiz
-
-  useEffect(() => {
-    setAnswers({})
-    setOutcome(null)
-  }, [module.id])
-
-  const toggle = (question, key) => {
-    setAnswers((current) => {
-      const previous = current[question.id] || []
-      const next = question.type === 'multi'
-        ? previous.includes(key) ? previous.filter((item) => item !== key) : [...previous, key]
-        : [key]
-      return { ...current, [question.id]: next }
-    })
-  }
-
-  const allAnswered = quiz.questions.every((question) => (answers[question.id] || []).length > 0)
-
-  const check = () => {
-    const scored = scoreQuiz(quiz, answers)
-    setOutcome(scored)
-    onAttempt(scored)
-  }
-
-  const retry = () => {
-    setAnswers({})
-    setOutcome(null)
-  }
-
-  return (
-    <section className="learn-quiz" aria-labelledby={`quiz-${module.id}`}>
-      <header className="learn-quiz-head">
-        <h2 id={`quiz-${module.id}`}>{t.quizTitle}</h2>
-        {record?.passed ? <Tag tone="accent">{t.passed}</Tag> : null}
-      </header>
-      <p className="learn-quiz-lede">{t.quizLede.replace('{mark}', percent(quiz.passMark))}</p>
-
-      {quiz.questions.map((question, index) => (
-        <Question
-          key={question.id}
-          question={question}
-          index={index}
-          chosen={answers[question.id] || []}
-          result={outcome?.results.find((item) => item.id === question.id)}
-          onToggle={toggle}
-        />
-      ))}
-
-      <div className="learn-quiz-actions">
-        {outcome ? (
-          <>
-            <p className={`learn-quiz-result ${outcome.passed ? 'is-passed' : 'is-failed'}`} role="status">
-              <strong>{outcome.passed ? t.passed : t.failed}</strong> · {t.score.replace('{score}', percent(outcome.score))}
-            </p>
-            <Button variant="secondary" onClick={retry}>{t.retry}</Button>
-          </>
-        ) : (
-          <>
-            <Button onClick={check} disabled={!allAnswered}>{t.check}</Button>
-            {!allAnswered ? <span className="ds-meta">{t.answerAll}</span> : null}
-          </>
-        )}
-        {record ? <span className="ds-meta">{t.firstScore.replace('{score}', percent(record.firstScore))}</span> : null}
-      </div>
-    </section>
-  )
-}
 
 function Practice({ practice }) {
   const t = PLAYER
@@ -252,8 +144,11 @@ export default function CoursePlayer({ user, courseId }) {
           <div className="learn-prose" dangerouslySetInnerHTML={{ __html: module.lessonHtml }} />
 
           <Quiz
-            module={module}
+            id={module.id}
+            quiz={module.quiz}
             record={record}
+            draft={progress.drafts[module.id]}
+            onDraft={(answers) => saveQuizDraft(user.id, courseId, module.id, answers)}
             onAttempt={(scored) => recordQuizAttempt(user.id, courseId, module.id, scored)}
           />
           {module.practice ? <Practice practice={module.practice} /> : null}

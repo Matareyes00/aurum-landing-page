@@ -91,9 +91,9 @@ const TRACKS = [
 
 const COHORT = [
   { id: 'apply', label: 'Apply', hint: 'Short form and entry test' },
-  { id: 'calibrate', label: 'Calibrate', hint: 'Against a gold set' },
+  { id: 'calibrate', label: 'Calibrate', hint: 'Paid, against a gold set' },
   { id: 'review', label: 'Review', hint: 'Practice tasks, written feedback' },
-  { id: 'certify', label: 'Get certified', hint: 'QC Reviewer L1' },
+  { id: 'certify', label: 'Get certified', hint: 'Reviewer L1' },
 ]
 
 function useScrolled() {
@@ -308,7 +308,7 @@ export default function App() {
             <Stepper steps={COHORT} current={0} label="How the cohort works" />
           </div>
           <div className="lp-cta-row">
-            <p>The courses are free. Rates for any paid work are shared with every applicant before they start.</p>
+            <p>The courses are free. Calibration time is paid; the rate is shared with every applicant before they start.</p>
             <div className="lp-actions">
               <a className="ds-btn ds-btn--primary ds-btn--md" href="/academy/">
                 Apply to the next cohort

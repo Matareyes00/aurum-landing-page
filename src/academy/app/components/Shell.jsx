@@ -3,7 +3,8 @@ import { logout } from '../auth'
 import { navigate, useRoute } from '../router'
 import { Avatar } from './ui'
 import { IconHome, IconBook, IconUser, IconShield, IconLogout, IconWorkflow } from '../icons'
-import { useStorageStatus } from '../store'
+import { retrySave, useStorageStatus } from '../store'
+import { useOnline } from '../useOnline'
 import { SHELL } from '../copy'
 
 function NavLink({ to, active, icon: Icon, children }) {
@@ -26,6 +27,7 @@ export default function Shell({ user, children }) {
   const menuRef = useRef(null)
   const isAdmin = user.role === 'admin'
   const storage = useStorageStatus()
+  const online = useOnline()
 
   useEffect(() => {
     const onDoc = (e) => {
@@ -37,6 +39,11 @@ export default function Shell({ user, children }) {
 
   return (
     <div className="portal">
+      {!online || storage.state === 'error' ? (
+        <p className="portal-status" role="status">
+          {storage.state === 'error' ? <>{t.saveFailed} <button type="button" className="link-btn" onClick={retrySave}>{t.retrySave}</button></> : t.offline}
+        </p>
+      ) : null}
 
       <header className="pnav">
         <button className="pnav-brand" type="button" onClick={() => navigate('/')} aria-label={t.brandAria}>
@@ -52,7 +59,7 @@ export default function Shell({ user, children }) {
 
         <nav className="pnav-links">
           <NavLink to="/" active={route.name === 'home'} icon={IconHome}>{t.home}</NavLink>
-          <NavLink to="/cursos" active={route.name === 'cursos' || route.name === 'curso'} icon={IconBook}>{t.courses}</NavLink>
+          <NavLink to="/cursos" active={route.name === 'cursos' || route.name === 'curso' || route.name === 'pack'} icon={IconBook}>{t.courses}</NavLink>
           <NavLink to="/workflows" active={route.name === 'workflows' || route.name === 'workflow'} icon={IconWorkflow}>{t.workflows}</NavLink>
           <NavLink to="/codex" active={route.name === 'codex'} icon={IconBook}>{t.codex}</NavLink>
           <NavLink to="/perfil" active={route.name === 'perfil'} icon={IconUser}>{t.profile}</NavLink>

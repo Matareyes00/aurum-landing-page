@@ -199,7 +199,7 @@ Decisión: **se queda**, **se reescribe** o **se elimina**. Landing, Academy y p
 | Hero "El nuevo oficio de mirar" | **Se reescribe** | Formación para datos humanos en varios dominios |
 | AC. 01 El programa | **Se reescribe** | Tracks T0 / T1 / T2 como `Card` |
 | AC. 02 Cómo funciona (filmstrip) | **Se queda** con otra forma | `Stepper` (Track → Curso → Módulo → Quiz → Práctica → Certificado) |
-| AC. 03 Primera certificación (ticket) | **Se reescribe** | "QC Reviewer L1 — calibrated" |
+| AC. 03 Primera certificación (ticket) | **Se reescribe** | "Reviewer L1 — calibrated" |
 | AC. 04 Función privada (reserva) | **Se reescribe** | Aplicación a la cohorte con pago publicado |
 
 ### Portal `/academy/app/` (demo, fuera de producción)
@@ -214,7 +214,7 @@ Decisión: **se queda**, **se reescribe** o **se elimina**. Landing, Academy y p
 | Workspace (`WorkflowWorkspace`, `#/workflow/:id`) | **Se queda** | Tokens; `IssueDialog` pasa a `Modal` + severidad **Major/Minor** (hoy low/medium/high/critical) |
 | Codex (`CodexView`, `#/codex`) | **Se reescribe** | Taxonomía por track activo (acción, objeto, mano, borde, paso faltante o espurio) |
 | Perfil (`ProfileView`, `#/perfil`) | **Se queda** | Tokens |
-| Certificado (`Certificate`) | **Se reescribe** | "QC Reviewer L1", score vs gold set, ID y `/verify/<id>` |
+| Certificado (`Certificate`) | **Se reescribe** | "Reviewer L1" por dominio, score vs gold set, ID y `/verify/<id>` |
 | Admin (`AdminHub`, `#/admin`) | **Se queda** (interno) | Tokens + `Table` |
 
 ---
@@ -232,6 +232,7 @@ Decisión: **se queda**, **se reescribe** o **se elimina**. Landing, Academy y p
 - El portal carga `tokens.css` desde `src/academy/app/base.css`; las variables heredadas (`--serif`, `--mono`, `--muted`, `--hairline`, `--panel-*`…) apuntan a tokens.
 - Los ~80 hex sueltos se reemplazaron por el token más cercano; las tipografías bajo 12 px pasaron a `--text-xs`; el tracking mayor a 0.12em pasó a `--tracking-caps`; sin cursivas; degradados dorados planos.
 - Se borró todo el motion de cine y su código (intro, HUD, riel de scroll, letterbox, dust, light sweep, cursor, viñeta, grano, scramble, Lenis, GSAP).
+- Deuda P1 (backend): el portal es client-only. Las respuestas de los quizzes, los candados y el tiempo por ítem viven en el navegador; el gold no entra al bundle y el Gold Score se calcula afuera con `scripts/score-gold.mjs`. Detalle en el README, sección "Claves y gold".
 - Pendiente: los `rgba()` sueltos de `portal.css` y `workflows.css`, y pasar la mesa de tareas y el admin a los componentes de `src/ui/` (los cursos ya los usan).
 
 ## 9. Decisiones aprobadas (10/12)

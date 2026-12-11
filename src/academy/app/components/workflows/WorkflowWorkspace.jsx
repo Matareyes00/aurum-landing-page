@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '../../router'
 import { createEvaluation, exportEvaluation, getEvaluation, nextTaskForUser, saveEvaluation, validateEvaluation } from '../../evaluations'
-import { getTask } from '../../tasks'
+import { getTask, taskUnlocked } from '../../tasks'
 import { stageStates } from '../../stages'
 import { useDb } from '../../store'
 import { workflowById } from '../../workflows'
+import { useItemTimer } from '../../useItemTimer'
+import { useOnline } from '../../useOnline'
+import { formatDuration } from '../../timer'
+import MediaGate from './MediaGate'
 import { IconArrowLeft, IconCheck, IconSave, IconTarget } from '../../icons'
 import CodexPanel from './CodexPanel'
 import EvaluationBottomBar from './EvaluationBottomBar'
@@ -33,6 +37,10 @@ export default function WorkflowWorkspace({ user, taskId }) {
   const [inspected, setInspected] = useState(false)
   const autoSaveReady = useRef(false)
   const mainRef = useRef(null)
+  const online = useOnline()
+  const timer = useItemTimer(taskId, initial?.timing, !initial || evaluation?.status === 'submitted')
+  // Every save carries the active time so far.
+  const persist = (current, submit = false) => saveEvaluation({ ...current, timing: timer.snapshot() }, submit)
 
   useEffect(() => {
     if (!task) return
@@ -50,11 +58,11 @@ export default function WorkflowWorkspace({ user, taskId }) {
       return undefined
     }
     setSaveState('saving')
-    const timer = setTimeout(() => {
-      saveEvaluation(evaluation)
+    const pending = setTimeout(() => {
+      persist(evaluation)
       setSaveState('saved')
     }, 750)
-    return () => clearTimeout(timer)
+    return () => clearTimeout(pending)
   }, [evaluation])
 
   // El Codex se comporta como panel superpuesto por debajo de 860px.
@@ -73,7 +81,7 @@ export default function WorkflowWorkspace({ user, taskId }) {
   const workflow = workflowById(task.workflowId)
   const assigned = task.assignedUserIds?.includes(user.id)
   const enabled = db.workflowAssignments[user.id]?.includes(task.workflowId)
-  const canAccess = user.role === 'admin' || (assigned && enabled)
+  const canAccess = user.role === 'admin' || (assigned && enabled && taskUnlocked(task, user.id))
   if (!canAccess) return <div className="view wf-empty-state"><h1>{t.unavailable}</h1><p>{t.unavailableLede}</p></div>
 
   const disabled = evaluation.status === 'submitted'
@@ -98,7 +106,7 @@ export default function WorkflowWorkspace({ user, taskId }) {
 
   const manualSave = () => {
     setSaveState('saving')
-    saveEvaluation(evaluation)
+    persist(evaluation)
     setSaveState('saved')
   }
 
@@ -109,7 +117,7 @@ export default function WorkflowWorkspace({ user, taskId }) {
       goToStage('decision')
       return
     }
-    const saved = saveEvaluation(evaluation, true)
+    const saved = persist(evaluation, true)
     setEvaluation(saved)
     setSaveState('submitted')
     goToStage('review')
@@ -132,17 +140,23 @@ export default function WorkflowWorkspace({ user, taskId }) {
     <header className="workflow-topbar">
       <button type="button" onClick={() => navigate('/workflows')}><IconArrowLeft size={15} /> {t.backToQueue}</button>
       <div><span>WF{String(workflow.number).padStart(2, '0')} · {workflow.title}</span><h1>{task.title}</h1></div>
+      <div className="item-timer" title={t.timer.hint}>
+        <span>{t.timer.label}</span>
+        <strong>{formatDuration(disabled ? evaluation.timing?.activeMs : timer.snapshot().activeMs)}</strong>
+        {disabled ? null : <button type="button" aria-pressed={timer.paused} onClick={timer.toggle}>{timer.paused ? t.timer.resume : t.timer.pause}</button>}
+      </div>
       <div className={`save-indicator is-${saveState}`}>{disabled ? <><IconCheck size={14} /> {t.sent}</> : saveState === 'saving' ? t.saving : saveState === 'saved' ? <><IconCheck size={14} /> {t.savedState}</> : t.draft}</div>
     </header>
 
     <div className={`workflow-layout ${codexOpen ? '' : 'is-codex-closed'}`}>
       <main className="workflow-main" ref={mainRef}>
         <StageStepper stage={stage} states={states} onStage={goToStage} />
+        {online ? null : <p className="offline-note" role="status">{t.offline}</p>}
 
         <section className={`task-brief ${stageClass('context')}`} data-stage="context"><div><span>{t.subject[task.workflowId]}</span><p>{task.prompt || t.noSubject}</p></div><div><span>{t.objective}</span><p>{task.objective || t.noObjective}</p></div><div><span>{t.priority}</span><p>{task.priority || t.generalCriteria}</p></div></section>
 
         <div className={stageClass('inspection')} data-stage="inspection">
-          <VideoWorkbench key={task.id} task={task} issues={evaluation.issues} selectedIssue={selectedIssue} onSelectIssue={setSelectedIssue} onAddIssue={setIssueContext} onInspect={() => setInspected(true)} disabled={disabled} />
+          <MediaGate key={task.id} task={task}>{(mediaTask, quality) => <VideoWorkbench key={`${task.id}-${quality}`} task={mediaTask} issues={evaluation.issues} selectedIssue={selectedIssue} onSelectIssue={setSelectedIssue} onAddIssue={setIssueContext} onInspect={() => setInspected(true)} disabled={disabled} />}</MediaGate>
         </div>
 
         <section className={`issues-section ${stageClass('annotation')}`} data-stage="annotation">

@@ -1,7 +1,7 @@
-import { issueLoad, suggestedVerdict } from '../../workflows'
+import { issueLoad, suggestedVerdict, verdictOptions } from '../../workflows'
+import { severityParamsFor } from '../../tasks'
 import { WORKFLOW_FORM, ENUM_LABELS } from '../../copy'
 
-const SEGMENT_VERDICTS = ['pass', 'fix', 'reject']
 const CAPTION_VERDICTS = ['accurate', 'minor_fix', 'rewrite']
 
 function Field({ label, children, pending }) {
@@ -17,17 +17,17 @@ function Choice({ label, value, options, onChange, disabled, t }) {
   return <div className="wf-field"><span>{label}{value ? null : <em className="score-pending"> {t.unanswered}</em>}</span><div className="segmented">{options.map((option) => <button type="button" disabled={disabled} aria-pressed={value === option} className={value === option ? 'is-active' : ''} key={option} onClick={() => onChange(option)}>{ENUM_LABELS[option]}</button>)}</div></div>
 }
 
-function SegmentForm({ result, issues, onChange, disabled, t }) {
-  const load = issueLoad(issues)
-  const suggested = suggestedVerdict(load)
+function SegmentForm({ params, result, issues, onChange, disabled, t }) {
+  const load = issueLoad(issues, params)
+  const suggested = suggestedVerdict(load, params)
   return <>
     <div className="load-meter" data-verdict={suggested}>
       <div><span>{t.load}</span><strong>{load.load}</strong></div>
-      <p>4 × {load.major} {ENUM_LABELS.major} + 1 × {load.minor} {ENUM_LABELS.minor}</p>
+      <p>{load.weight} × {load.major} {ENUM_LABELS.major} + 1 × {load.minor} {ENUM_LABELS.minor}</p>
       <div><span>{t.suggestedVerdict}</span><strong>{ENUM_LABELS[suggested]}</strong></div>
       <small>{t.loadRule}</small>
     </div>
-    <Choice label={t.clipVerdict} value={result.verdict} options={SEGMENT_VERDICTS} disabled={disabled} t={t} onChange={(verdict) => onChange({ ...result, verdict })} />
+    <Choice label={t.clipVerdict} value={result.verdict} options={verdictOptions(params)} disabled={disabled} t={t} onChange={(verdict) => onChange({ ...result, verdict })} />
     <Field label={t.verdictNote}><textarea disabled={disabled} rows="3" value={result.note || ''} onChange={(event) => onChange({ ...result, note: event.target.value })} placeholder={t.verdictNotePlaceholder} /></Field>
   </>
 }
@@ -53,7 +53,7 @@ export default function WorkflowForm({ task, config, result, issues, onChange, d
   const t = WORKFLOW_FORM
   switch (task.workflowId) {
     case 'segment_qc':
-      return <SegmentForm result={result} issues={issues} onChange={onChange} disabled={disabled} t={t} />
+      return <SegmentForm params={severityParamsFor(task)} result={result} issues={issues} onChange={onChange} disabled={disabled} t={t} />
     case 'caption_qc':
       return <CaptionForm result={result} onChange={onChange} disabled={disabled} t={t} />
     case 'pairwise_preference':

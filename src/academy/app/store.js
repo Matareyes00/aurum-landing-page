@@ -55,7 +55,14 @@ export function transact(updater) {
   return result
 }
 
+/** Write the current state again after a failed save. */
+export function retrySave() {
+  return transact(db)
+}
+
 if (typeof window !== 'undefined') {
+  // A save that failed is tried again when the connection comes back.
+  window.addEventListener('online', () => { if (storageStatus.state === 'error') retrySave() })
   window.addEventListener('storage', (event) => {
     if (event.key !== DB_KEY || !event.newValue) return
     try {

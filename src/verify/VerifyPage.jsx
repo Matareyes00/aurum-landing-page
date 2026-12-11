@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button, Input } from '../ui'
-import { FRAMEWORK_NOTE, LEVELS, TRACKS, findCertificate, idFromLocation, statusOf } from './registry'
+import { DOMAINS, FRAMEWORK_NOTE, LEVELS, findCertificate, idFromLocation, statusOf } from './registry'
 
 const STATUS = {
   valid: { label: 'Valid', tone: 'ok' },
@@ -27,12 +27,12 @@ function Lookup({ initial }) {
 
 function Certificate({ certificate }) {
   const status = STATUS[statusOf(certificate)] || STATUS.revoked
-  const showScore = certificate.level !== 'completion' && certificate.gold_score != null
+  const scores = certificate.level === 'foundations' ? null : certificate.scores
   const rows = [
     ['Holder', certificate.holder],
     ['Level', LEVELS[certificate.level] || certificate.level],
-    ['Track', TRACKS[certificate.track] || certificate.track],
-    showScore ? ['Score', `Gold Score ${certificate.gold_score}% · Annotation Score ${certificate.annotation_score}%`] : null,
+    ['Domain', DOMAINS[certificate.domain] || certificate.domain],
+    scores?.gold != null ? ['Score', [`Gold Score ${scores.gold}%`, scores.annotation != null ? `Annotation Score ${scores.annotation}%` : null].filter(Boolean).join(' · ')] : null,
     ['Assessed on', certificate.assessment],
     ['Issued', certificate.issued],
     ['Valid until', certificate.valid_until],

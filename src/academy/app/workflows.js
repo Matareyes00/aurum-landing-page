@@ -11,22 +11,49 @@ export const DEFAULT_REASONS = {
   pairwise_preference: ['Better prompt adherence', 'More plausible motion and physics', 'Stronger temporal consistency', 'Fewer visual artifacts'],
 }
 
-/** Severidad de un hallazgo y su peso en el Load del clip (AQS-01). */
+/** Severidad de un hallazgo. */
 export const SEVERITIES = ['major', 'minor']
-export const SEVERITY_WEIGHT = { major: 4, minor: 1 }
 
-/** Load = 4 × Major + 1 × Minor. */
-export function issueLoad(issues = []) {
-  const major = issues.filter((issue) => issue.severity === 'major').length
-  const minor = issues.filter((issue) => issue.severity === 'minor').length
-  return { major, minor, load: major * SEVERITY_WEIGHT.major + minor * SEVERITY_WEIGHT.minor }
+/**
+ * Parámetros de severidad y veredicto. Son datos: un pack puede traer los suyos
+ * (`severity_params` en pack.yaml) y una tarea los lleva en `severityParams`.
+ * Cada banda es [mínimo, máximo] de Load; `null` es "sin tope".
+ */
+export const DEFAULT_SEVERITY_PARAMS = {
+  major_weight: 4,
+  verdict_bands: {
+    ship: [0, 1],
+    ship_with_notes: [2, 3],
+    fix: [4, 7],
+    re_review: [8, null],
+  },
 }
 
-/** Veredicto por defecto para clips de hasta 5 minutos: PASS 0–2 sin Major, FIX 3–11, REJECT ≥ 12. */
-export function suggestedVerdict({ load, major }) {
-  if (load >= 12) return 'reject'
-  if (load <= 2 && major === 0) return 'pass'
-  return 'fix'
+export function severityParams(source) {
+  return {
+    major_weight: Number(source?.major_weight) > 0 ? Number(source.major_weight) : DEFAULT_SEVERITY_PARAMS.major_weight,
+    verdict_bands: source?.verdict_bands || DEFAULT_SEVERITY_PARAMS.verdict_bands,
+  }
+}
+
+/** Load = major_weight × Major + Minor. */
+export function issueLoad(issues = [], params) {
+  const { major_weight: weight } = severityParams(params)
+  const major = issues.filter((issue) => issue.severity === 'major').length
+  const minor = issues.filter((issue) => issue.severity === 'minor').length
+  return { major, minor, weight, load: major * weight + minor }
+}
+
+/** Veredicto que da el Load según las bandas. */
+export function suggestedVerdict({ load }, params) {
+  const bands = Object.entries(severityParams(params).verdict_bands)
+  const match = bands.find(([, [min, max]]) => load >= min && (max === null || max === undefined || load <= max))
+  return match ? match[0] : bands[bands.length - 1][0]
+}
+
+/** Veredictos posibles de un clip, en el orden de las bandas. */
+export function verdictOptions(params) {
+  return Object.keys(severityParams(params).verdict_bands)
 }
 
 // Codex de muestra. La taxonomía real de cada proyecto no vive en el código:

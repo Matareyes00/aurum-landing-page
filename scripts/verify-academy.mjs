@@ -51,6 +51,16 @@ async function metrics(label) {
   }), label)
 }
 
+/** Text first: the clip is requested only when the reviewer asks for it. */
+async function loadClip() {
+  const gate = await page.$('.media-gate .wf-btn--gold')
+  if (!gate) return false
+  await gate.evaluate((button) => button.click())
+  await page.waitForSelector('.video-workbench')
+  await page.waitForNetworkIdle({ idleTime: 500, timeout: 20000 }).catch(() => {})
+  return true
+}
+
 async function settle() {
   await new Promise((resolve) => setTimeout(resolve, 900))
 }
@@ -70,6 +80,9 @@ report.views.push(await metrics('student-workflows-desktop'))
 
 await page.click('.task-row')
 await page.waitForSelector('.workflow-workspace')
+await settle()
+report.textFirst = { videosBeforeAsking: await page.$$eval('video', (videos) => videos.length), gateShown: await loadClip() }
+report.timerShown = Boolean(await page.$('.item-timer strong'))
 await settle()
 screenshot = path.join(outputDir, 'aurum-academy-workspace-desktop.png')
 await page.screenshot({ path: screenshot })
@@ -159,6 +172,8 @@ await setUser('u_ana')
 await page.goto(`${baseUrl}#/workflow/task-pairwise_preference`, { waitUntil: 'networkidle0' })
 await page.waitForSelector('.workflow-workspace')
 await settle()
+await loadClip()
+await settle()
 screenshot = path.join(outputDir, 'aurum-academy-workspace-tablet.png')
 await page.screenshot({ path: screenshot, fullPage: true })
 report.screenshots.push(screenshot)
@@ -170,6 +185,7 @@ for (const workflowId of workflowIds) {
   await page.goto(`${baseUrl}#/workflow/task-${workflowId}`, { waitUntil: 'networkidle0' })
   await page.waitForSelector('.workflow-workspace')
   await settle()
+  await loadClip()
   report.mobileWorkflows.push(await page.evaluate((id) => ({
     workflowId: id,
     overflowX: document.body.scrollWidth > innerWidth + 1,
@@ -180,6 +196,8 @@ for (const workflowId of workflowIds) {
 
 await page.goto(`${baseUrl}#/workflow/task-pairwise_preference`, { waitUntil: 'networkidle0' })
 await page.waitForSelector('.workflow-workspace')
+await settle()
+await loadClip()
 await settle()
 await page.click('.stage-stepper li:nth-child(2) .stage-step')
 await new Promise((resolve) => setTimeout(resolve, 200))
@@ -219,6 +237,58 @@ await page.screenshot({ path: screenshot, fullPage: true })
 report.screenshots.push(screenshot)
 report.views.push(await metrics('student-workspace-mobile'))
 
+// --- Project Pack: delta first, quiz tied to rules, gates, and answers that survive a dropped connection.
+await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 })
+await setUser('u_ana')
+await page.goto(`${baseUrl}#/pack/sample-labels-v1`, { waitUntil: 'networkidle0' })
+await page.waitForSelector('.pack-delta')
+report.pack = await page.evaluate(() => {
+  const order = [...document.querySelectorAll('.pack-view > section, .pack-view > header')].map((node) => node.getAttribute('aria-labelledby') || node.className)
+  return {
+    order,
+    deltaRows: document.querySelectorAll('.pack-delta tbody tr').length,
+    cards: document.querySelectorAll('.pack-card').length,
+    lockedGates: document.querySelectorAll('.pack-gate.is-locked').length,
+  }
+})
+await page.setOfflineMode(true)
+await page.click('.learn-question:nth-of-type(1) .learn-option:nth-child(2) input')
+report.pack.offlineNote = Boolean(await page.$('.portal-status'))
+await page.setOfflineMode(false)
+await page.reload({ waitUntil: 'networkidle0' })
+await page.waitForSelector('.learn-quiz')
+report.pack.draftKept = await page.$$eval('.learn-question input:checked', (inputs) => inputs.length)
+// Wrong on purpose on the questions of one rule, to read the report by rule.
+for (const [question, option] of [[2, 2], [3, 1], [4, 2], [5, 2]]) {
+  await page.click(`.learn-quiz fieldset:nth-of-type(${question}) .learn-option:nth-child(${option}) input`)
+}
+await page.click('.learn-quiz-actions .ds-btn')
+report.pack.rulesToReview = await page.$eval('.learn-quiz-rules', (node) => node.textContent).catch(() => null)
+report.pack.lockedAfterFail = await page.$$eval('.pack-gate.is-locked', (gates) => gates.length)
+screenshot = path.join(outputDir, 'aurum-academy-pack-desktop.png')
+await page.screenshot({ path: screenshot, fullPage: true })
+report.screenshots.push(screenshot)
+report.views.push(await metrics('student-pack-desktop'))
+
+// --- Weight of a lesson with no video: what the browser downloads, as sent (gzip).
+const weightPage = await browser.newPage()
+await weightPage.evaluateOnNewDocument(() => localStorage.setItem('aurum-academy-session:v1', 'u_ana'))
+const requested = []
+weightPage.on('response', (response) => requested.push(response.url()))
+await weightPage.goto(`${baseUrl}#/curso/s0-c01`, { waitUntil: 'networkidle0' })
+const { gzipSync } = await import('node:zlib')
+let lessonBytes = 0
+for (const url of new Set(requested.filter((item) => item.startsWith(new URL(baseUrl).origin)))) {
+  lessonBytes += gzipSync(Buffer.from(await (await fetch(url)).arrayBuffer())).length
+}
+report.lesson = {
+  kbGzip: Math.round(lessonBytes / 1024),
+  requests: new Set(requested).size,
+  thirdParty: [...new Set(requested.filter((item) => !item.startsWith(new URL(baseUrl).origin)).map((item) => new URL(item).host))],
+  videos: await weightPage.$$eval('video', (videos) => videos.length),
+  hasLesson: Boolean(await weightPage.$('.learn-prose')),
+}
+
 await browser.close()
 console.log(JSON.stringify(report, null, 2))
 
@@ -228,6 +298,11 @@ const [aAfter, bAfter] = report.independentControlsAfterBChange || []
 const independentControlsFailed = aBefore?.transform !== 'scale(2)' || bBefore?.transform !== 'scale(1)' || aBefore?.rate !== 0.5 || bBefore?.rate !== 1 || aAfter?.transform !== 'scale(2)' || bAfter?.transform !== 'scale(1.5)'
 const issueRangeFailed = Math.abs(report.issueRange?.[0] - 0.45) > 0.01 || Math.abs(report.issueRange?.[1] - 0.95) > 0.01
 const mobileControlsFailed = report.mobileControls?.outputTabs !== 2 || report.mobileControls?.visiblePanes !== 1 || !report.mobileControls?.activeLabel || !report.mobileControls?.hasTimeline || report.mobileControls?.scrollHeight <= report.mobileControls?.clientHeight || report.mobileControls?.scrollHeight < report.mobileControls?.mainBottom || !report.mobileControls?.actionsClearOfBottomBar
-if (errors.length || report.views.some((view) => view.overflowX) || invalidMobileWorkflow || independentControlsFailed || issueRangeFailed || mobileControlsFailed || !report.issueModalScroll?.scrollable || !['auto', 'scroll'].includes(report.issueModalScroll?.overflowY) || !report.issueDialogFocusReturned || !report.codexKeepsActionsVisible || !report.codexClosesFromBackdrop || report.counts.studentTasks !== seedTaskCount || report.counts.adminTasks !== seedTaskCount || report.counts.bboxSelections !== 1 || report.counts.savedIssues !== 1 || report.counts.outputAIssueMarkers !== 1 || report.counts.outputBIssueMarkers !== 0) {
+if (errors.length || report.views.some((view) => view.overflowX) || invalidMobileWorkflow || independentControlsFailed || issueRangeFailed || mobileControlsFailed || !report.issueModalScroll?.scrollable || !['auto', 'scroll'].includes(report.issueModalScroll?.overflowY) || !report.issueDialogFocusReturned || !report.codexKeepsActionsVisible || !report.codexClosesFromBackdrop || report.counts.studentTasks !== seedTaskCount - 1 || report.counts.adminTasks !== seedTaskCount || report.counts.bboxSelections !== 1 || report.counts.savedIssues !== 1 || report.counts.outputAIssueMarkers !== 1 || report.counts.outputBIssueMarkers !== 0) {
+  process.exitCode = 1
+}
+const packFailed = report.pack.order[1] !== 'pack-delta' || report.pack.deltaRows !== 4 || report.pack.draftKept !== 1 || !report.pack.offlineNote || !/SP-R0/.test(report.pack.rulesToReview || '') || report.pack.lockedAfterFail < 1
+if (packFailed || !report.textFirst.gateShown || report.textFirst.videosBeforeAsking !== 0 || !report.timerShown || report.lesson.kbGzip > 300 || !report.lesson.hasLesson) {
+  console.error('P0 checks failed', { packFailed, textFirst: report.textFirst, timer: report.timerShown, lesson: report.lesson })
   process.exitCode = 1
 }

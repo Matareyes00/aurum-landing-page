@@ -27,6 +27,8 @@ function parse(hash) {
       return { name: 'cursos', id: null }
     case 'curso':
       return { name: 'curso', id: second }
+    case 'pack':
+      return { name: 'pack', id: second }
     case 'workflows':
       return { name: 'workflows', id: null }
     case 'workflow':

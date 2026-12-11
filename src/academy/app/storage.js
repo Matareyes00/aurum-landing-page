@@ -62,6 +62,7 @@ const SEED_TASKS = [
   {
     id: 'task-segment_qc-2',
     workflowId: 'segment_qc',
+    packId: 'sample-labels-v1',
     title: 'Desk · plug in a charger · segment QC',
     prompt: 'S01 0.0–2.4 pick up · charger · right\nS02 2.4–5.0 plug in · cable → laptop · both\nS03 5.0–9.3 coil · cable · left',
     objective: 'Check every segment against the video and decide the clip verdict from the Load. Placeholder footage: practise the flow, not the content.',
@@ -108,6 +109,7 @@ export function createSeedDb() {
       { id: 'u_leo', username: 'leo', password: 'leo', role: 'expert', name: 'Leo Duarte', craft: 'Robotics data', email: 'leo@example.com', bio: '' },
     ],
     courseAssignments: { u_ana: ['s0-c01'], u_leo: ['s0-c01'] },
+    packProgress: { u_ana: { 'sample-labels-v1': { invited: true } } },
     workflowAssignments: { u_ana: [...WORKFLOW_IDS], u_leo: ['segment_qc', 'pairwise_preference'] },
     progress: {},
     workflowConfigs: createWorkflowConfigs(),
@@ -187,6 +189,7 @@ export function normalizeDb(candidate) {
     courseAssignments: normalizeAssignments(candidate.courseAssignments, seed.courseAssignments),
     workflowAssignments: normalizeAssignments(candidate.workflowAssignments, seed.workflowAssignments),
     progress: isRecord(candidate.progress) ? candidate.progress : {},
+    packProgress: isRecord(candidate.packProgress) ? candidate.packProgress : seed.packProgress,
     workflowConfigs: normalizeWorkflowConfigs(candidate.workflowConfigs, seed.workflowConfigs),
     tasks: normalizeTasks(candidate.tasks, seed.tasks),
     evaluations: isRecord(candidate.evaluations) ? candidate.evaluations : {},

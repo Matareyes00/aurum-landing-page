@@ -43,7 +43,7 @@ const FAQ = [
   },
   {
     q: 'Is the program paid?',
-    a: 'No, and it costs nothing. The courses and the final assessment are free, and they are training, not paid work. Rates for any paid work are shared with every applicant before they start.',
+    a: 'The courses are free. Calibration time is paid. The rate is shared with every applicant before they start.',
   },
   {
     q: 'What happens after I get certified?',
@@ -138,7 +138,7 @@ export default function AcademyApp() {
               </div>
               <ul className="lp-proof" aria-label="Program at a glance">
                 <li>Free courses</li>
-                <li>Part-time, about two weeks</li>
+                <li>Paid calibration time</li>
                 <li>Remote</li>
               </ul>
             </div>
@@ -177,7 +177,7 @@ export default function AcademyApp() {
         <Section
           id="certificate"
           eyebrow="First certification"
-          title="QC Reviewer L1 — calibrated."
+          title="Reviewer L1 — calibrated."
           intro="Issued after the final assessment of a cohort: a guideline you have not seen, scored against our gold set."
         >
           <div className="acad-cert-grid">
@@ -186,15 +186,15 @@ export default function AcademyApp() {
                 <img src="/brand/aurum-symbol.svg" alt="" width="32" height="32" />
                 <p className="ds-eyebrow">Certificate · sample</p>
               </div>
-              <h3 className="ds-h2">QC Reviewer L1</h3>
+              <h3 className="ds-h2">Reviewer L1</h3>
               <dl className="acad-cert-meta">
                 <div>
-                  <dt>Track</dt>
-                  <dd>T1 · Egocentric data & QC</dd>
+                  <dt>Domain</dt>
+                  <dd>Sample domain</dd>
                 </div>
                 <div>
-                  <dt>Gold Score</dt>
-                  <dd>93%</dd>
+                  <dt>Scored against</dt>
+                  <dd>Our gold set</dd>
                 </div>
                 <div>
                   <dt>Certificate ID</dt>
@@ -205,9 +205,9 @@ export default function AcademyApp() {
               </dl>
             </Card>
             <ul className="acad-checklist">
-              <li>Pass every T0 and T1 quiz (80% or more, retries allowed).</li>
-              <li>Reach a Gold Score of 90% or more in the final assessment.</li>
-              <li>Miss at most one Major error across the final clips.</li>
+              <li>Pass the quizzes of your courses. Retries are allowed.</li>
+              <li>Reach the bar in the final assessment, scored against our gold set.</li>
+              <li>Catch the Major errors: a missed Major weighs more than a Minor.</li>
               <li>Every certificate has an ID and a public verification page.</li>
             </ul>
           </div>

@@ -1,0 +1,21 @@
+# Sample Project Pack. Invented rules, no client behind it.
+pack_id: sample-labels-v1
+title: Sample pack · label rules
+summary: A made-up project that shows how a pack teaches only what changes against the base guideline.
+domain: sample
+task_types: [segment_qc]
+base_guideline: sample-base
+guideline_version: "1.0"
+status: draft
+confidential: false
+severity_params:
+  major_weight: 4
+  verdict_bands:
+    ship: [0, 1]
+    ship_with_notes: [2, 3]
+    fix: [4, 7]
+    re_review: [8, null]
+qualification:
+  pool: Q
+  items: 6
+  time_box_min: 45

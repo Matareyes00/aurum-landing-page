@@ -5,6 +5,7 @@ import { createOutputControls, updateMarkRange } from './components/workflows/Vi
 import { createSeedDb } from './storage'
 import { firstPendingStage, STAGES, stageProgress, stageStates } from './stages'
 import { getTasksForUser } from './tasks'
+import { packGates, recordPackQuizAttempt, setPackProgress } from './data'
 import { transact } from './store'
 import { CODEX_SEED, SEVERITIES, WORKFLOW_IDS, WORKFLOWS, issueLoad, suggestedVerdict, workflowById } from './workflows'
 import { ENUM_LABELS, SUMMARY_LABELS, VALIDATION, WORKSPACE } from './copy/workflows'
@@ -46,17 +47,23 @@ describe('workflow domain', () => {
   })
 
   it('computes Load = 4 × Major + 1 × Minor and the clip verdict', () => {
-    expect(issueLoad([])).toEqual({ major: 0, minor: 0, load: 0 })
-    expect(issueLoad([issue('major'), issue('minor'), issue('minor')])).toEqual({ major: 1, minor: 2, load: 6 })
+    expect(issueLoad([])).toEqual({ major: 0, minor: 0, weight: 4, load: 0 })
+    expect(issueLoad([issue('major'), issue('minor'), issue('minor')])).toEqual({ major: 1, minor: 2, weight: 4, load: 6 })
 
     const verdict = (major, minor) => suggestedVerdict(issueLoad([...Array(major).fill(issue('major')), ...Array(minor).fill(issue('minor'))]))
-    expect(verdict(0, 0)).toBe('pass')
-    expect(verdict(0, 2)).toBe('pass')
-    expect(verdict(0, 3)).toBe('fix')
+    expect(verdict(0, 0)).toBe('ship')
+    expect(verdict(0, 1)).toBe('ship')
+    expect(verdict(0, 2)).toBe('ship_with_notes')
+    expect(verdict(0, 3)).toBe('ship_with_notes')
     expect(verdict(1, 0)).toBe('fix')
-    expect(verdict(2, 3)).toBe('fix')
-    expect(verdict(3, 0)).toBe('reject')
-    expect(verdict(0, 12)).toBe('reject')
+    expect(verdict(1, 3)).toBe('fix')
+    expect(verdict(2, 0)).toBe('re_review')
+    expect(verdict(0, 12)).toBe('re_review')
+
+    const pack = { major_weight: 3, verdict_bands: { ok: [0, 2], redo: [3, null] } }
+    expect(issueLoad([issue('major'), issue('minor')], pack).load).toBe(4)
+    expect(suggestedVerdict({ load: 2 }, pack)).toBe('ok')
+    expect(suggestedVerdict({ load: 9 }, pack)).toBe('redo')
   })
 
   it('keeps video controls and temporal marks independent per output', () => {
@@ -73,7 +80,13 @@ describe('workflow domain', () => {
   })
 
   it('only exposes assigned and enabled tasks to an evaluator', () => {
+    // One seed task belongs to a pack: it opens when the quiz of that pack is passed.
+    expect(getTasksForUser('u_ana', 'student')).toHaveLength(4)
+    recordPackQuizAttempt('u_ana', 'sample-labels-v1', { score: 1, passed: true })
     expect(getTasksForUser('u_ana', 'student')).toHaveLength(5)
+    expect(packGates('u_ana', 'sample-labels-v1')).toEqual({ quizPassed: true, practice: true, qualification: false })
+    setPackProgress('u_ana', 'sample-labels-v1', { calibrationDone: true })
+    expect(packGates('u_ana', 'sample-labels-v1').qualification).toBe(true)
     expect(getTasksForUser('u_leo', 'expert')).toHaveLength(0)
     expect(getTasksForUser('u_admin', 'admin')).toHaveLength(5)
   })
@@ -123,7 +136,7 @@ describe('workflow domain', () => {
     evaluation.result.verdict = 'fix'
     expect(validateEvaluation(task, evaluation)).toEqual([])
 
-    evaluation.result.verdict = 'reject'
+    evaluation.result.verdict = 're_review'
     expect(validateEvaluation(task, evaluation)).toEqual(['verdict_note_required'])
     expect(VALIDATION.verdict_note_required).toBeTypeOf('string')
 

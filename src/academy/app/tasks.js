@@ -1,5 +1,7 @@
 import { getDb, transact } from './store'
 import { WORKFLOW_IDS } from './workflows'
+import { packById } from './content'
+import { packGates } from './data'
 
 export const TASK_STATUSES = ['draft', 'assigned', 'in_progress', 'submitted', 'archived']
 
@@ -12,6 +14,16 @@ export function getTask(taskId) {
   return getDb().tasks.find((task) => task.id === taskId) || null
 }
 
+/** Severity weight and verdict bands of a task: its own, or the ones of its pack. */
+export function severityParamsFor(task) {
+  return task.severityParams || packById(task.packId)?.severityParams || null
+}
+
+/** A task of a pack opens when the reviewer has passed the quiz of that pack. */
+export function taskUnlocked(task, userId) {
+  return !task.packId || !packById(task.packId) || packGates(userId, task.packId).practice
+}
+
 export function getTasksForUser(userId, role = 'student') {
   const db = getDb()
   if (role === 'admin') return db.tasks.filter((task) => task.status !== 'archived')
@@ -20,7 +32,8 @@ export function getTasksForUser(userId, role = 'student') {
     task.status !== 'draft' &&
     task.status !== 'archived' &&
     enabled.has(task.workflowId) &&
-    task.assignedUserIds?.includes(userId),
+    task.assignedUserIds?.includes(userId) &&
+    taskUnlocked(task, userId),
   )
 }
 
@@ -30,6 +43,7 @@ function sanitizeOutput(output, index) {
     id: String(output.id || String.fromCharCode(65 + index)),
     label: String(output.label || `Output ${index + 1}`),
     src: src.startsWith('data:') || src.startsWith('blob:') ? '' : src,
+    proxySrc: /^https?:|^\//.test(String(output.proxySrc || '')) ? String(output.proxySrc) : '',
     filename: String(output.filename || ''),
     mime: String(output.mime || 'video/mp4'),
     fps: Math.max(1, Number(output.fps) || 24),

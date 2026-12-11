@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import academyContent from './build/academy-content.js'
 
 const entry = (path) => fileURLToPath(new URL(path, import.meta.url))
 
@@ -14,7 +15,7 @@ export default defineConfig(({ mode }) => {
   const internal = env.VITE_PORTAL_DEMO === '1'
 
   return {
-    plugins: [react()],
+    plugins: [react(), academyContent({ root: entry('./src/academy/content') })],
     build: {
       // No inline module-preload polyfill script, so a strict
       // `script-src 'self'` CSP (see public/_headers) has nothing to block.

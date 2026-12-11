@@ -1,5 +1,5 @@
 import { getDb, transact } from './store'
-import { getTasksForUser } from './tasks'
+import { getTasksForUser, severityParamsFor } from './tasks'
 import { issueLoad, suggestedVerdict } from './workflows'
 
 // Cadena vacía = sin responder. Nada se precarga: una respuesta puesta por
@@ -40,6 +40,7 @@ export function createEvaluation(task, userId) {
     notes: '',
     reviewStatus: null,
     reviewNote: '',
+    timing: { activeMs: 0, startedAt: null },
     createdAt: now,
     updatedAt: now,
   }
@@ -83,7 +84,7 @@ export function validateEvaluation(task, evaluation) {
     case 'segment_qc':
       if (!answered(result.verdict)) {
         errors.push('verdict_required')
-      } else if (result.verdict !== suggestedVerdict(issueLoad(evaluation.issues)) && !result.note?.trim()) {
+      } else if (result.verdict !== suggestedVerdict(issueLoad(evaluation.issues, severityParamsFor(task)), severityParamsFor(task)) && !result.note?.trim()) {
         // Apartarse del veredicto que da el Load es válido (un disparador de
         // rechazo, por ejemplo), pero tiene que quedar escrito por qué.
         errors.push('verdict_note_required')
@@ -117,11 +118,11 @@ export function summaryRows(task, evaluation) {
   const push = (key, value) => { if (value !== null && value !== undefined && value !== '') rows.push({ key, value }) }
   const pushEnum = (key, enumValue) => { if (enumValue) rows.push({ key, enumValue }) }
 
-  const load = issueLoad(issues)
+  const load = issueLoad(issues, severityParamsFor(task))
   switch (task.workflowId) {
     case 'segment_qc':
       push('load', load.load)
-      pushEnum('suggestedVerdict', suggestedVerdict(load))
+      pushEnum('suggestedVerdict', suggestedVerdict(load, severityParamsFor(task)))
       pushEnum('verdict', result.verdict)
       push('verdictNote', result.note)
       break
@@ -172,6 +173,11 @@ export function exportEvaluation(task, evaluation) {
         } : undefined,
       }
     }),
+    // Active time on the item, for review and throughput figures.
+    timing: {
+      activeSeconds: Math.round((evaluation.timing?.activeMs || 0) / 1000),
+      startedAt: evaluation.timing?.startedAt || null,
+    },
     submittedAt: evaluation.submittedAt || null,
   }
 }

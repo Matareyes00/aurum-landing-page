@@ -1,0 +1,41 @@
+rules:
+  - id: SP-R01
+    area: format
+    statement: "Write times as minutes and seconds, like 01:04.5."
+    vs_base: changed
+    base_rule: SB-R03
+    base_statement: "Write times in seconds with one decimal, like 64.5."
+    taxonomy_code: SMP-STYL
+    severity: minor
+    source: "sample guideline §1"
+  - id: SP-R02
+    area: timing
+    statement: "A start or end time may be up to 0.2 s away from the right frame."
+    vs_base: changed
+    base_rule: SB-R05
+    base_statement: "A start or end time may be up to 0.5 s away from the right frame."
+    taxonomy_code: SMP-TIME
+    severity: minor
+    source: "sample guideline §2"
+  - id: SP-R03
+    area: object
+    statement: "When two objects of the same kind are visible, the label names the colour of the one used."
+    vs_base: new
+    taxonomy_code: SMP-WRNG
+    severity: major
+    source: "sample guideline §3"
+  - id: SP-R04
+    area: format
+    statement: "Labels are written in lower case."
+    vs_base: same
+    base_rule: SB-R01
+    taxonomy_code: SMP-STYL
+    severity: minor
+    source: "sample guideline §1"
+  - id: SP-R05
+    area: format
+    statement: "No comment is needed on a label."
+    vs_base: removed
+    base_rule: SB-R08
+    base_statement: "Add a short comment to every label."
+    source: "sample guideline §4"

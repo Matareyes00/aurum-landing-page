@@ -3,13 +3,27 @@ import certificates from './certificates.json'
 /** The registry is a static file: a founder adds an entry, the other checks it, then it ships. */
 
 export const LEVELS = {
-  'qc-reviewer-l1': 'QC Reviewer L1 — calibrated',
+  foundations: 'Foundations',
+  'reviewer-l1': 'Reviewer L1 — calibrated',
   'annotator-l1': 'Annotator L1 — calibrated',
-  completion: 'Completion',
+  l2: 'L2 — calibrated',
 }
 
-export const TRACKS = {
-  t1: 'T1 Egocentric data & QC',
+/** A certificate is issued per domain. A domain is a field of work, never a client or a project. */
+export const DOMAINS = {
+  sample: 'Sample domain',
+}
+
+/**
+ * The only fields a certificate can show. Anything else in the registry file
+ * (a project, a pack, a client) is dropped before it reaches the page.
+ */
+export const PUBLIC_FIELDS = ['id', 'holder', 'level', 'domain', 'scores', 'assessment', 'issued', 'valid_until', 'status', 'framework']
+
+export function publicCertificate(entry) {
+  const certificate = Object.fromEntries(PUBLIC_FIELDS.filter((field) => field in entry).map((field) => [field, entry[field]]))
+  if (entry.scores) certificate.scores = { gold: entry.scores.gold, annotation: entry.scores.annotation }
+  return certificate
 }
 
 export const FRAMEWORK_NOTE =
@@ -32,5 +46,6 @@ export function statusOf(certificate, today = new Date()) {
 }
 
 export function findCertificate(id) {
-  return certificates.find((certificate) => certificate.id === id) || null
+  const entry = certificates.find((certificate) => certificate.id === id)
+  return entry ? publicCertificate(entry) : null
 }

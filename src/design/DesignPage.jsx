@@ -60,7 +60,7 @@ const STEPS = [
   { id: 'cal', label: 'Calibration', hint: 'Gold set' },
   { id: 'prac', label: 'Practice', hint: '3 task types' },
   { id: 'eval', label: 'Evaluation', hint: 'Score vs gold' },
-  { id: 'cert', label: 'Certificate', hint: 'QC Reviewer L1' },
+  { id: 'cert', label: 'Certificate', hint: 'Reviewer L1' },
 ]
 
 function Swatch({ name, hex, light }) {
@@ -378,7 +378,7 @@ export default function DesignPage() {
             <div className="dp-row" style={{ marginTop: 'var(--space-5)' }}>
               <Button>Download PDF</Button>
               <Button variant="secondary">Share link</Button>
-              <Tag tone="accent">QC Reviewer L1</Tag>
+              <Tag tone="accent">Reviewer L1</Tag>
             </div>
           </div>
         </Section>

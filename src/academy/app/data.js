@@ -1,5 +1,5 @@
 import { getDb, transact, useDb as useStoreDb } from './store'
-import { COURSES, courseById } from './content'
+import { COURSES, PACKS, courseById } from './content'
 
 /* ------------------------------------------------------------------ *
  * Aurum Academy — users, course assignments and learning progress.
@@ -14,9 +14,13 @@ export const DEFAULT_PROGRESS = {
   currentIndex: 0,
   startedAt: null,
   completedAt: null,
-  /** { [moduleId]: { attempts, firstScore, bestScore, passed } } */
+  /** { [moduleId]: { attempts, firstScore, bestScore, passed, firstMissedRules } } */
   quiz: {},
+  /** Answers not checked yet, kept so a dropped connection or a closed tab loses nothing. { [moduleId]: { [questionId]: string[] } } */
+  drafts: {},
 }
+
+export const DEFAULT_PACK_PROGRESS = { invited: false, calibrationDone: false, quiz: null, draft: {} }
 
 export function useDb() {
   return useStoreDb()
@@ -97,20 +101,29 @@ export function setProgress(userId, courseId, patch) {
   })
 }
 
-/** Store one quiz attempt. The first score is kept; retries only raise the best one. */
-export function recordQuizAttempt(userId, courseId, moduleId, { score, passed }) {
-  const progress = getProgress(userId, courseId)
-  const previous = progress.quiz[moduleId]
-  const entry = {
+/** One more attempt on a quiz record. The first score is kept; retries only raise the best one. */
+function nextQuizRecord(previous, { score, passed, missedRules = [] }) {
+  return {
     attempts: (previous?.attempts || 0) + 1,
     firstScore: previous ? previous.firstScore : score,
+    firstMissedRules: previous ? previous.firstMissedRules || [] : missedRules,
     bestScore: Math.max(previous?.bestScore || 0, score),
     passed: Boolean(previous?.passed || passed),
   }
-  const quiz = { ...progress.quiz, [moduleId]: entry }
+}
+
+export function recordQuizAttempt(userId, courseId, moduleId, scored) {
+  const progress = getProgress(userId, courseId)
+  const quiz = { ...progress.quiz, [moduleId]: nextQuizRecord(progress.quiz[moduleId], scored) }
+  const { [moduleId]: _checked, ...drafts } = progress.drafts
   const course = courseById(courseId)
   const allPassed = course.modules.every((module) => quiz[module.id]?.passed)
-  setProgress(userId, courseId, { quiz, completedAt: allPassed ? progress.completedAt || Date.now() : null })
+  setProgress(userId, courseId, { quiz, drafts, completedAt: allPassed ? progress.completedAt || Date.now() : null })
+}
+
+export function saveQuizDraft(userId, courseId, moduleId, answers) {
+  const progress = getProgress(userId, courseId)
+  setProgress(userId, courseId, { drafts: { ...progress.drafts, [moduleId]: answers } })
 }
 
 export function resetProgress(userId, courseId) {
@@ -135,4 +148,43 @@ export function courseCompletion(userId, courseId) {
     unlockedIndex: firstOpen === -1 ? total - 1 : firstOpen,
     doneIds,
   }
+}
+
+/* ---------------- Project Packs ---------------- */
+
+export function getPackProgress(userId, packId) {
+  return { ...DEFAULT_PACK_PROGRESS, ...getDb().packProgress?.[userId]?.[packId] }
+}
+
+export function setPackProgress(userId, packId, patch) {
+  transact((db) => {
+    const byUser = db.packProgress[userId] || {}
+    return {
+      ...db,
+      packProgress: {
+        ...db.packProgress,
+        [userId]: { ...byUser, [packId]: { ...DEFAULT_PACK_PROGRESS, ...byUser[packId], ...patch } },
+      },
+    }
+  })
+}
+
+/** Packs a user can open: only the ones they were invited to. Admins see all. */
+export function packsForUser(user) {
+  return user.role === 'admin' ? PACKS : PACKS.filter((pack) => getPackProgress(user.id, pack.id).invited)
+}
+
+export function recordPackQuizAttempt(userId, packId, scored) {
+  const progress = getPackProgress(userId, packId)
+  setPackProgress(userId, packId, { quiz: nextQuizRecord(progress.quiz, scored), draft: {} })
+}
+
+/**
+ * Mastery gates of a pack: practice opens when the quiz is passed, and the
+ * qualification opens when the calibration session is done.
+ */
+export function packGates(userId, packId) {
+  const progress = getPackProgress(userId, packId)
+  const quizPassed = Boolean(progress.quiz?.passed)
+  return { quizPassed, practice: quizPassed, qualification: quizPassed && progress.calibrationDone }
 }
