@@ -246,3 +246,25 @@ Decisión: **se queda**, **se reescribe** o **se elimina**. Landing, Academy y p
 7. **Hero con producto** como dirección para la portada de la Fase 3 (y el titular de ejemplo, que es provisorio).
 8. **Orden de migración** propuesto: (a) cargar `tokens.css` y las fuentes nuevas en las tres páginas; (b) portal (más denso, más ganancia); (c) `/academy/`; (d) landing junto con el copy nuevo de la Fase 3.
 9. **Solo inglés** (10/12): se quita el español de todo el sitio, también del portal demo.
+
+## 10. Landing v2 (10/12): nivel visual
+
+Reemplaza las decisiones de §2 (tipografía) y la regla "dorado solo en CTA" **para la landing**. Referencia de nivel: la versión generada en Lovable con el mismo copy. Capturas comparadas en `Desktop\Aurum\design-system-screens\v07\` (`lovable/` y `aurum/`).
+
+- **Tipografía (todo el sitio):** Geist, Geist Mono e Instrument Serif itálica solo para palabras clave ("reviewed by people.", "don't fully trust?"). H1 de 76 px y H2 de 46 px, peso 400, tracking −0,03em.
+- **Paleta (tokens):** oklch cálida. Fondo `oklch(13.7% .011 70)`, superficies 16,7% / 19,1% / 23,5%, texto `oklch(95% .015 84)`, dorado `oklch(74.9% .123 82)`, papel `oklch(95.4% .013 82)`.
+- **Efectos** (`src/landing/landing.css` y `effects.jsx`), todos en CSS y un `requestAnimationFrame`:
+  - `cursor-light`: radial dorado al 10%, 600 px, blur 35 px, lerp 0,08. En pantallas táctiles no hay cursor: la luz (420 px) se mueve con el scroll.
+  - Film grain: `feTurbulence` al 2,5%, `steps(3)`.
+  - Spotlight en el borde de las cards con `mask-composite: exclude` y `--mouse-x` / `--mouse-y`.
+  - Aurora del hero (26 s), nav en píldora flotante desde 40 px de scroll, marquee de tipos de dato (48 s).
+  - Reveal palabra por palabra: blur 8 px → 0, y 12 px → 0, stagger 40 ms, 0,55 s (más corto que la referencia para que el título no quede ilegible).
+  - Línea dorada de How it works: `scaleX` en 2,2 s; en mobile es vertical.
+  - Reporte en papel: inclinado (−7° en Y, 2,4° de giro) y se endereza con el scroll.
+- **Hero:** frame de video dibujado en SVG (manos como keypoints, sin metraje ni nombres de archivo), timeline de 5 segmentos, playhead de 12 s y chips de flag sincronizados con el segmento que cruza. La caja dice "HAND · LEFT" sobre la mano derecha: es el error que marca el chip.
+- **Método:** mini gráfico animado de acuerdo contra el gold set por ronda de calibración, sin cifras.
+- **Academy:** tres capas (Foundations / Domain tracks / Project calibration) en la landing y en `/academy/`.
+- **`prefers-reduced-motion`:** sin luz, sin animaciones ni transiciones; todo visible; playhead fijo con el chip Major a la vista; el marquee pasa a lista.
+- **Regla de trabajo:** todo cambio de UI se cierra con capturas desktop y mobile comparadas contra la referencia, no solo con tests.
+- **Pendiente:** `/academy/` usa la tipografía y la paleta nuevas pero conserva el layout anterior (`src/styles/landing.css`); falta llevarla al mismo nivel que la landing.
+

@@ -9,27 +9,27 @@ const PORTAL_DEMO = import.meta.env.DEV || import.meta.env.VITE_PORTAL_DEMO === 
 
 const TRACKS = [
   {
-    tag: 'T0',
-    title: 'Human data fundamentals',
-    body: 'How AI teams use human data, how to work from a guideline, confidentiality, and what quality means in practice.',
+    tag: 'Layer 01',
+    title: 'Foundations',
+    body: 'How AI teams use human data, working from a guideline, confidentiality and the basics of quality.',
     meta: 'Required for everyone',
   },
   {
-    tag: 'T1',
-    title: 'Egocentric data & QC',
-    body: 'Segment QC on first-person and robotics video: steps, hands, objects and boundaries, graded Major or Minor.',
-    meta: 'First certification',
+    tag: 'Layer 02',
+    title: 'Domain tracks',
+    body: 'Egocentric video, generative video and evals: the error types and judgment calls of each domain.',
+    meta: 'Pick a domain',
   },
   {
-    tag: 'T2',
-    title: 'Generative video evaluation',
-    body: 'Pairwise preference, artifacts, temporal consistency and prompt adherence for video models.',
-    meta: 'Next track',
+    tag: 'Layer 03',
+    title: 'Project calibration',
+    body: 'Before any project, a short course on that project’s guideline and a calibration round against its gold set.',
+    meta: 'Before every project',
   },
 ]
 
 const PATH = [
-  { id: 'track', label: 'Track', hint: 'Pick a domain' },
+  { id: 'track', label: 'Layer', hint: 'Foundations first' },
   { id: 'course', label: 'Course', hint: 'Short modules' },
   { id: 'quiz', label: 'Quiz', hint: 'Check each module' },
   { id: 'practice', label: 'Practice', hint: 'Against a gold set' },
@@ -148,13 +148,13 @@ export default function AcademyApp() {
         <Section
           id="program"
           eyebrow="The program"
-          title="Three tracks, one standard."
-          intro="Everyone starts with the fundamentals. Then you specialize in a domain where AI teams need human judgment."
+          title="Three layers, one standard."
+          intro="Everyone starts with the foundations. Then you specialize in a domain, and calibrate on each project before you work on it."
         >
           <div className="lp-grid lp-grid--3">
             {TRACKS.map((t) => (
               <Card key={t.tag} className="lp-domain">
-                <p className="ds-eyebrow">Track {t.tag}</p>
+                <p className="ds-eyebrow">{t.tag}</p>
                 <h3 className="lp-card-title">{t.title}</h3>
                 <p className="lp-card-body">{t.body}</p>
                 <p className="ds-meta">{t.meta}</p>

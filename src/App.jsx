@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
-import { Card, SegmentTimeline, SeverityBadge, Stepper, Table, Tag } from './ui'
+import { useEffect, useRef, useState } from 'react'
+import { SeverityBadge } from './ui'
 import { BookCall } from './forms/BookCall'
 import { LeadForm } from './forms/LeadForm'
 import { CONTACT_EMAIL as CONTACT } from './forms/submitLead'
+import { CursorLight, Reveal, usePageEffects } from './landing/effects'
+import HeroScene from './landing/HeroScene'
+import GoldChart from './landing/GoldChart'
 
-/* Landing (Fase 3). English only, built with the design system (src/ui + tokens).
-   One page, two audiences: AI teams (QC service) and reviewers (Academy).
-   Rule: never name an employer, a client or a lab. */
+/* Landing. English only. One page, two audiences: AI teams (QC service) and
+   reviewers (Academy). Rule: never name an employer, a client or a lab. */
 
 const PILOT_HREF = '#pilot'
 
@@ -37,33 +39,41 @@ const NAV = [
   { href: '#about', label: 'About' },
 ]
 
-const CLIP = [
-  { id: 's1', start: 0.4, end: 3.1, label: 'Reach for kettle', severity: 'pass' },
-  { id: 's2', start: 3.1, end: 6.8, label: 'Pick up kettle — wrong hand labeled', severity: 'major' },
-  { id: 's3', start: 6.8, end: 12.2, label: 'Pour water — late boundary', severity: 'minor' },
-  { id: 's4', start: 12.2, end: 15.0, label: 'Set kettle down', severity: 'pass' },
-  { id: 's5', start: 15.0, end: 18.6, label: 'Missing step: close the lid', severity: 'note' },
+const DATA_TYPES = [
+  'Egocentric video', 'Robotics', 'Teleoperation', 'Video captions',
+  'Generative video', 'Pairwise preference', 'Rubric evals', 'Agent trajectories',
 ]
+
+const ICONS = {
+  frame: <path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M9.5 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0" />,
+  captions: <path d="M3.5 6.5h17v11h-17zM7 11h4M13.5 11H17M7 14h7" />,
+  pair: <path d="M3.5 5.5h7v13h-7zM13.5 5.5h7v13h-7zM6 15l1.5-2 1.5 2M16 9.5l1 1 2-2" />,
+  rubric: <path d="M4 7l1.5 1.5L8 6M4 12.5l1.5 1.5L8 11.5M4 18l1.5 1.5L8 17M11.5 7.5H20M11.5 13H20M11.5 18.5H17" />,
+}
 
 const DOMAINS = [
   {
-    tag: 'Egocentric & robotics',
-    title: 'Hands, objects and steps',
+    icon: 'frame',
+    title: 'Egocentric & robotics.',
+    sub: 'Hands, objects and steps',
     body: 'First-person and teleoperation video segmented into steps. We check every boundary, which hand did what, the object, and steps that are missing or spurious.',
   },
   {
-    tag: 'Video annotation',
-    title: 'Captions against the video',
+    icon: 'captions',
+    title: 'Video annotation.',
+    sub: 'Captions against the video',
     body: 'Dense captions, timestamps and labels reviewed against what actually happens on screen, not against what the model expected to see.',
   },
   {
-    tag: 'Generative video',
-    title: 'Preference and artifacts',
+    icon: 'pair',
+    title: 'Generative video.',
+    sub: 'Preference and artifacts',
     body: 'Pairwise preference, prompt adherence, temporal consistency and physical plausibility, with a written rationale for every call.',
   },
   {
-    tag: 'Evals',
-    title: 'Rubrics and human baselines',
+    icon: 'rubric',
+    title: 'Evals.',
+    sub: 'Rubrics and human baselines',
     body: 'Rubric grading, error taxonomies and human baselines for model and agent evaluations, with agreement tracked against a gold set.',
   },
 ]
@@ -75,296 +85,350 @@ const METHOD = [
   { id: 'report', label: 'Report', body: 'Findings by severity, examples, agreement with the gold set and what to fix upstream.' },
 ]
 
+const PROOF = ['Typed flags from your taxonomy', 'Major / Minor severity', 'Agreement vs. gold set']
+
 const FINDINGS = [
-  { id: 'F-014', clip: 'kitchen_pour_014', ts: '00:03.10', issue: 'Wrong hand labeled on grasp', severity: 'major' },
-  { id: 'F-015', clip: 'kitchen_pour_014', ts: '00:06.80', issue: 'Step boundary 0.6 s late', severity: 'minor' },
-  { id: 'F-022', clip: 'desk_cable_003', ts: '00:04.91', issue: 'Object mislabeled: charger as cable', severity: 'major' },
-  { id: 'F-023', clip: 'desk_cable_003', ts: '00:09.33', issue: 'Spurious step: “adjust grip”', severity: 'minor' },
-  { id: 'F-031', clip: 'shelf_stock_011', ts: '00:12.02', issue: 'Caption omits the second item placed', severity: 'note' },
+  { id: 'F-014', time: '00:03.10', issue: 'Wrong hand labeled on grasp', severity: 'major' },
+  { id: 'F-015', time: '00:06.80', issue: 'Step boundary 0.6 s late', severity: 'minor' },
+  { id: 'F-022', time: '00:04.91', issue: 'Object mislabeled: charger as cable', severity: 'major' },
+  { id: 'F-023', time: '00:09.33', issue: 'Spurious step: “adjust grip”', severity: 'minor' },
 ]
 
-const TRACKS = [
-  { tag: 'T0', title: 'Human data fundamentals', body: 'How AI teams use human data, working from a guideline, confidentiality and the basics of quality.' },
-  { tag: 'T1', title: 'Egocentric data & QC', body: 'Segment QC on first-person video: steps, hands, objects and boundaries, graded Major or Minor.' },
-  { tag: 'T2', title: 'Generative video evaluation', body: 'Pairwise preference, artifacts and prompt adherence for video models.' },
+const LAYERS = [
+  { title: 'Foundations.', body: 'How AI teams use human data, working from a guideline, confidentiality and the basics of quality.' },
+  { title: 'Domain tracks.', body: 'Egocentric video, generative video and evals: the error types and judgment calls of each domain.' },
+  { title: 'Project calibration.', body: 'Before any project, a short course on that project’s guideline and a calibration round against its gold set.' },
 ]
 
-const COHORT = [
-  { id: 'apply', label: 'Apply', hint: 'Short form and entry test' },
-  { id: 'calibrate', label: 'Calibrate', hint: 'Paid, against a gold set' },
-  { id: 'review', label: 'Review', hint: 'Practice tasks, written feedback' },
-  { id: 'certify', label: 'Get certified', hint: 'Reviewer L1' },
+const COHORT = ['Apply', 'Calibrate', 'Review', 'Get certified']
+
+const PILOT_POINTS = [
+  'A small batch of your clips. We sign an NDA first if you need one.',
+  'Findings typed with your taxonomy and graded Major or Minor.',
+  'No cost and no commitment for the pilot.',
 ]
 
-function useScrolled() {
+function useScrolled(offset = 40) {
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
+    const onScroll = () => setScrolled(window.scrollY > offset)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  }, [offset])
   return scrolled
 }
 
-function Section({ id, eyebrow, title, intro, children }) {
+const Arrow = () => (
+  <svg className="lx-arrow" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M5 11l6-6M6 5h5v5" />
+  </svg>
+)
+
+function Eyebrow({ children, dot }) {
   return (
-    <section id={id} className="lp-section" aria-labelledby={`${id}-title`}>
-      <div className="lp-container">
-        <header className="lp-section-head">
-          {eyebrow && <p className="ds-eyebrow">{eyebrow}</p>}
-          <h2 className="ds-h1" id={`${id}-title`}>
-            {title}
-          </h2>
-          {intro && <p className="ds-lead">{intro}</p>}
-        </header>
-        {children}
-      </div>
-    </section>
+    <p className="lx-eyebrow">
+      {dot && <span className="lx-eyebrow-dot" aria-hidden="true" />}
+      {children}
+    </p>
   )
 }
 
-function ProductCard() {
+function SectionHead({ id, eyebrow, title, lead }) {
   return (
-    <Card className="lp-product">
-      <div className="lp-frame" aria-hidden="true">
-        <span className="ds-meta">kitchen_pour_014 · ego_cam_01 · 30 fps</span>
-        <span className="lp-hand">
-          <span className="lp-hand-label">R hand · Major</span>
-        </span>
-        <span className="lp-object" />
-      </div>
-      <SegmentTimeline title="Segment QC · 5 steps" duration={18.6} segments={CLIP} />
-      <div className="lp-product-foot">
-        <SeverityBadge level="major" count={1} />
-        <SeverityBadge level="minor" count={1} />
-        <SeverityBadge level="note" count={1} />
-        <span className="ds-meta lp-push">illustrative</span>
-      </div>
-    </Card>
+    <header className="lx-head">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <Reveal parts={title} className="lx-h2" id={`${id}-title`} />
+      {lead && <p className="lx-lead" data-reveal>{lead}</p>}
+    </header>
+  )
+}
+
+function PilotLink({ children = 'Request a free pilot', size = 'lg' }) {
+  return (
+    <a className={`ds-btn ds-btn--primary ds-btn--${size}`} href={PILOT_HREF} data-magnetic>
+      {children}
+      <Arrow />
+    </a>
   )
 }
 
 export default function App() {
   const scrolled = useScrolled()
   const [menuOpen, setMenuOpen] = useState(false)
+  const rootRef = useRef(null)
+  usePageEffects(rootRef)
 
   return (
-    <div className="ds-root lp">
-      <a className="lp-skip" href="#main">
+    <div className="ds-root lx" ref={rootRef}>
+      <CursorLight />
+      <div className="lx-grain" aria-hidden="true" />
+      <a className="lx-skip" href="#main">
         Skip to content
       </a>
-      <nav className={`lp-nav ${scrolled ? 'is-scrolled' : ''}`} aria-label="Main">
-        <div className="lp-container lp-nav-inner">
-          <a className="lp-brand" href="#top" aria-label="Aurum, back to top">
-            <img src="/brand/aurum-lockup.svg" alt="Aurum" />
+
+      <div className="lx-nav-wrap">
+        <nav className={`lx-shell lx-nav ${scrolled || menuOpen ? 'is-scrolled' : ''}`} aria-label="Main">
+          <a className="lx-brand" href="#top" aria-label="Aurum, back to top">
+            <img src="/brand/aurum-lockup.svg" alt="Aurum" width="124" height="32" />
           </a>
-          <button
-            type="button"
-            className="lp-menu-btn"
-            aria-expanded={menuOpen}
-            aria-controls="lp-menu"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            onClick={() => setMenuOpen((o) => !o)}
-          >
-            <span aria-hidden="true">{menuOpen ? '×' : '≡'}</span>
-          </button>
-          <div id="lp-menu" className={`lp-menu ${menuOpen ? 'is-open' : ''}`}>
+          <div className="lx-nav-links">
             {NAV.map((item) => (
-              <a key={item.href} className="lp-menu-link" href={item.href} onClick={() => setMenuOpen(false)}>
-                {item.label}
-              </a>
+              <a key={item.href} href={item.href}>{item.label}</a>
             ))}
-            <a className="ds-btn ds-btn--primary ds-btn--sm" href={PILOT_HREF}>
-              Request a pilot
-            </a>
           </div>
+          <div className="lx-nav-actions">
+            <BookCall size="sm" subject="Aurum — book a call (AI team)" />
+            <PilotLink size="sm">Request a pilot</PilotLink>
+            <button
+              type="button"
+              className="lx-menu-btn"
+              aria-expanded={menuOpen}
+              aria-controls="lx-menu"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <span aria-hidden="true" className={menuOpen ? 'is-open' : ''} />
+            </button>
+          </div>
+        </nav>
+        <div id="lx-menu" className="lx-shell lx-menu" hidden={!menuOpen}>
+          {NAV.map((item) => (
+            <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>
+          ))}
+          <BookCall subject="Aurum — book a call (AI team)" />
         </div>
-      </nav>
+      </div>
 
       <main id="main">
-        <header className="lp-hero" id="top">
-          <div className="lp-container lp-hero-grid">
-            <div className="lp-hero-copy">
-              <p className="ds-eyebrow">Human data quality for AI</p>
-              <h1 className="ds-display">Every step, every hand, reviewed by people.</h1>
-              <p className="ds-lead">
+        <header className="lx-hero" id="top">
+          <div className="lx-aurora" aria-hidden="true" />
+          <div className="lx-shell lx-hero-grid">
+            <div className="lx-hero-copy">
+              <Eyebrow dot>Human data quality for AI</Eyebrow>
+              <Reveal as="h1" className="lx-h1" parts={['Every step, every hand,', { em: 'reviewed by people.' }]} />
+              <p className="lx-lead lx-hero-lead" data-reveal>
                 Human QC for egocentric video, robotics, generative video and evals. We review your data step by
                 step and catch the Major issues before they reach your model.
               </p>
-              <div className="lp-actions">
-                <a className="ds-btn ds-btn--primary ds-btn--lg" href={PILOT_HREF}>
-                  Request a free pilot
-                </a>
+              <div className="lx-actions" data-reveal>
+                <PilotLink />
                 <BookCall size="lg" subject="Aurum — book a call (AI team)" />
-                <a className="ds-btn ds-btn--ghost ds-btn--lg" href="#sample">
-                  See a sample report →
-                </a>
               </div>
-              <ul className="lp-proof" aria-label="What every review includes">
-                <li>Typed flags from your taxonomy</li>
-                <li>Major / Minor severity</li>
-                <li>Agreement vs. gold set</li>
-              </ul>
+              <a className="lx-text-link" href="#sample" data-reveal>
+                See a sample report <span aria-hidden="true">→</span>
+              </a>
             </div>
-            <ProductCard />
+            <div className="lx-hero-visual" data-reveal>
+              <HeroScene />
+            </div>
+          </div>
+          <div className="lx-marquee" aria-label="Data types we review">
+            <ul className="lx-marquee-track">
+              {[0, 1].map((copy) =>
+                DATA_TYPES.map((type) => (
+                  <li key={`${copy}-${type}`} aria-hidden={copy === 1 || undefined}>{type}</li>
+                )),
+              )}
+            </ul>
           </div>
         </header>
 
-        <Section
-          id="teams"
-          eyebrow="For AI teams"
-          title="What we review."
-          intro="Automated annotation scales, and so do its mistakes. We put human review on top of your pipeline, in the domains where judgment matters."
-        >
-          <div className="lp-grid lp-grid--4">
-            {DOMAINS.map((d) => (
-              <Card key={d.tag} className="lp-domain">
-                <Tag tone="accent">{d.tag}</Tag>
-                <h3 className="lp-card-title">{d.title}</h3>
-                <p className="lp-card-body">{d.body}</p>
-              </Card>
+        <section id="teams" className="lx-shell lx-section" aria-labelledby="teams-title">
+          <SectionHead
+            id="teams"
+            eyebrow="For AI teams"
+            title="What we review."
+            lead="Automated annotation scales, and so do its mistakes. We put human review on top of your pipeline, in the domains where judgment matters."
+          />
+          <div className="lx-cards" data-reveal="stagger">
+            {DOMAINS.map((domain, index) => (
+              <article key={domain.title} className="lx-spot lx-card" style={{ '--i': index }}>
+                <span className="lx-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">{ICONS[domain.icon]}</svg>
+                </span>
+                <h3 className="lx-card-title">{domain.title}</h3>
+                <p className="lx-card-sub">{domain.sub}</p>
+                <p className="lx-card-body">{domain.body}</p>
+              </article>
             ))}
           </div>
-        </Section>
+        </section>
 
-        <Section
-          id="method"
-          eyebrow="How it works"
-          title="Checks, flags, review, report."
-          intro="Machines do the cheap part. People make the calls that need judgment, and write down why."
-        >
-          <ol className="lp-method">
-            {METHOD.map((m, i) => (
-              <li key={m.id} className="lp-method-step">
-                <span className="lp-method-num" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <h3 className="lp-card-title">{m.label}</h3>
-                <p className="lp-card-body">{m.body}</p>
+        <section id="method" className="lx-shell lx-section" aria-labelledby="method-title">
+          <SectionHead
+            id="method"
+            eyebrow="How it works"
+            title="Checks, flags, review, report."
+            lead="Machines do the cheap part. People make the calls that need judgment, and write down why."
+          />
+          <ol className="lx-flow" data-reveal="stagger">
+            {METHOD.map((step, index) => (
+              <li key={step.id} style={{ '--i': index }}>
+                <span className="lx-flow-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <h3 className="lx-card-title">{step.label}</h3>
+                <p className="lx-card-body">{step.body}</p>
               </li>
             ))}
           </ol>
-        </Section>
-
-        <Section
-          id="sample"
-          eyebrow="Sample report"
-          title="What you get back."
-          intro="Every finding is typed, timed and graded. Illustrative example, not client data."
-        >
-          <div className="ds-root lp-paper" data-theme="paper">
-            <div className="lp-paper-head">
-              <div>
-                <p className="ds-eyebrow">QC report · example</p>
-                <h3 className="ds-h2">Findings by severity</h3>
-                <p className="ds-meta">Example data · not a client project</p>
-              </div>
-              <div className="lp-actions">
-                <SeverityBadge level="major" count={9} />
-                <SeverityBadge level="minor" count={31} />
-                <SeverityBadge level="pass" count={80} />
-              </div>
+          <div className="lx-spot lx-measure">
+            <div>
+              <Eyebrow>What every review includes</Eyebrow>
+              <ul className="lx-proof">
+                {PROOF.map((item) => <li key={item}>{item}</li>)}
+              </ul>
             </div>
-            <Table
-              caption="Example findings"
-              columns={[
-                { key: 'id', header: 'ID', mono: true },
-                { key: 'clip', header: 'Clip', mono: true },
-                { key: 'ts', header: 'Time', mono: true, align: 'end' },
-                { key: 'issue', header: 'Finding' },
-                { key: 'severity', header: 'Severity', render: (r) => <SeverityBadge level={r.severity} /> },
-              ]}
-              rows={FINDINGS}
+            <GoldChart />
+          </div>
+        </section>
+
+        <section id="sample" className="lx-shell lx-section lx-report" aria-labelledby="sample-title">
+          <div>
+            <SectionHead id="sample" eyebrow="Sample report" title="What you get back." lead="Every finding is typed, timed and graded." />
+            <p className="lx-lead" data-reveal>
+              Send us a batch. We return a report like this one, free, so you can judge the work.
+            </p>
+            <div className="lx-actions" data-reveal>
+              <PilotLink />
+              <BookCall size="lg" subject="Aurum — book a call (AI team)" />
+            </div>
+          </div>
+          <div className="lx-paper-wrap">
+            <div className="ds-root lx-paper" data-theme="paper" data-straighten>
+              <div className="lx-paper-top">
+                <img src="/brand/aurum-lockup-paper.svg" alt="Aurum" width="93" height="24" />
+                <span>Quality review report</span>
+              </div>
+              <p className="lx-paper-label">Findings by severity</p>
+              <div className="lx-severity-bar" aria-hidden="true">
+                <span className="is-major" />
+                <span className="is-minor" />
+                <span className="is-pass" />
+              </div>
+              <ul className="lx-severity-key">
+                <li className="is-major">Major</li>
+                <li className="is-minor">Minor</li>
+                <li className="is-pass">Pass</li>
+              </ul>
+              <table className="lx-findings">
+                <caption className="ds-sr-only">Example findings</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Finding</th>
+                    <th scope="col">Severity</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {FINDINGS.map((finding) => (
+                    <tr key={finding.id}>
+                      <td>{finding.id}</td>
+                      <td>{finding.time}</td>
+                      <td>{finding.issue}</td>
+                      <td><SeverityBadge level={finding.severity} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="lx-paper-note">Example data</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="academy" className="lx-shell lx-section lx-academy" aria-labelledby="academy-title">
+          <div>
+            <SectionHead
+              id="academy"
+              eyebrow="Aurum Academy"
+              title="Learn to review AI training data."
+              lead="Aurum Academy trains reviewers in small cohorts. You learn how to work from a guideline, calibrate against a gold set and earn a certificate that shows your score."
             />
-          </div>
-          <div className="lp-cta-row">
-            <p>Send us a batch. We return a report like this one, free, so you can judge the work.</p>
-            <div className="lp-actions">
-              <a className="ds-btn ds-btn--primary ds-btn--md" href={PILOT_HREF}>
-                Request a free pilot
-              </a>
-              <BookCall subject="Aurum — book a call (AI team)" />
-            </div>
-          </div>
-        </Section>
-
-        <Section
-          id="academy"
-          eyebrow="Join the Academy"
-          title="Learn to review AI training data."
-          intro="Aurum Academy trains reviewers in small cohorts. You learn the guidelines and error taxonomies, calibrate against a gold set, and earn a certificate that shows your score."
-        >
-          <div className="lp-grid lp-grid--3">
-            {TRACKS.map((t) => (
-              <Card key={t.tag}>
-                <p className="ds-eyebrow">Track {t.tag}</p>
-                <h3 className="lp-card-title">{t.title}</h3>
-                <p className="lp-card-body">{t.body}</p>
-              </Card>
-            ))}
-          </div>
-          <div className="lp-cohort">
-            <Stepper steps={COHORT} current={0} label="How the cohort works" />
-          </div>
-          <div className="lp-cta-row">
-            <p>The courses are free. Calibration time is paid; the rate is shared with every applicant before they start.</p>
-            <div className="lp-actions">
-              <a className="ds-btn ds-btn--primary ds-btn--md" href="/academy/">
+            <ol className="lx-path" aria-label="How the cohort works" data-reveal>
+              {COHORT.map((step) => <li key={step}>{step}</li>)}
+            </ol>
+            <p className="lx-note" data-reveal>
+              The courses are free. Calibration time is paid; the rate is shared with every applicant before they start.
+            </p>
+            <div className="lx-actions" data-reveal>
+              <a className="ds-btn ds-btn--secondary ds-btn--lg" href="/academy/">
                 Apply to the next cohort
+                <Arrow />
               </a>
             </div>
           </div>
-        </Section>
+          <ol className="lx-layers" data-reveal="stagger">
+            {LAYERS.map((layer, index) => (
+              <li key={layer.title} className="lx-layer" style={{ '--i': index }}>
+                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 className="lx-card-title">{layer.title}</h3>
+                  <p className="lx-card-body">{layer.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-        <Section id="about" eyebrow="About" title="A small, senior team.">
-          <div className="lp-about">
-            <p className="lp-about-lead">Our background is in running human data programs for AI models.</p>
-            <p className="lp-card-body">
+        <section id="about" className="lx-shell lx-about" aria-labelledby="about-title">
+          <div>
+            <Eyebrow>About</Eyebrow>
+            <Reveal parts="A small, senior team." className="lx-h2" id="about-title" />
+          </div>
+          <div data-reveal>
+            <p className="lx-about-lead">Our background is in running human data programs for AI models.</p>
+            <p className="lx-lead">
               Aurum brings that experience to teams that need human judgment on their data without building a
               review operation from scratch: clear guidelines, calibrated reviewers, gold sets, and reports written
               in plain language.
             </p>
           </div>
-        </Section>
+        </section>
 
-        <section className="lp-final" id="pilot" aria-labelledby="pilot-title">
-          <div className="lp-container lp-pilot">
-            <div className="lp-pilot-copy">
-              <p className="ds-eyebrow">Free pilot</p>
-              <h2 className="ds-h1" id="pilot-title">
-                Have data you don&apos;t fully trust?
-              </h2>
-              <p className="ds-lead">Send us a small batch. We review it and return a report you can act on.</p>
-              <ul className="lp-pilot-list">
-                <li>A small batch of your clips. We sign an NDA first if you need one.</li>
-                <li>Findings typed with your taxonomy and graded Major or Minor.</li>
-                <li>No cost and no commitment for the pilot.</li>
+        <section className="lx-pilot" id="pilot" aria-labelledby="pilot-title">
+          <div className="lx-pilot-glow" aria-hidden="true" />
+          <div className="lx-shell">
+            <header className="lx-pilot-head">
+              <Eyebrow dot>Free pilot</Eyebrow>
+              <Reveal parts={['Have data you', { em: 'don’t fully trust?' }]} className="lx-h2 lx-h2--xl" id="pilot-title" />
+              <p className="lx-lead" data-reveal>Send us a small batch. We review it and return a report you can act on.</p>
+            </header>
+            <div className="lx-pilot-grid">
+              <ul className="lx-checks" data-reveal="stagger">
+                {PILOT_POINTS.map((point, index) => (
+                  <li key={point} style={{ '--i': index }}>
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" /></svg>
+                    {point}
+                  </li>
+                ))}
+                <li className="lx-checks-call" style={{ '--i': 3 }}>
+                  <BookCall subject="Aurum — book a call (AI team)" />
+                </li>
               </ul>
+              <div className="lx-spot lx-form" data-reveal>
+                <LeadForm
+                  kind="pilot-request"
+                  subject="Pilot request"
+                  fields={PILOT_FIELDS}
+                  submitLabel="Request a free pilot"
+                  successTitle="Request received."
+                  successBody="Thank you. We will reply by email to scope the pilot."
+                />
+              </div>
             </div>
-            <Card className="lp-pilot-card">
-              <LeadForm
-                kind="pilot-request"
-                subject="Pilot request"
-                fields={PILOT_FIELDS}
-                submitLabel="Request a free pilot"
-                successTitle="Request received."
-                successBody="Thank you. We will reply by email to scope the pilot."
-              />
-            </Card>
           </div>
         </section>
       </main>
 
-      <footer className="lp-footer">
-        <div className="lp-container lp-footer-inner">
-          <img src="/brand/aurum-lockup.svg" alt="Aurum" className="lp-footer-logo" />
-          <nav aria-label="Footer" className="lp-footer-links">
+      <footer className="lx-footer">
+        <div className="lx-shell lx-footer-inner">
+          <img src="/brand/aurum-lockup.svg" alt="Aurum" width="93" height="24" />
+          <nav aria-label="Footer">
             <a href="#teams">For AI teams</a>
             <a href="/academy/">Academy</a>
             <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
           </nav>
-          <p className="ds-meta">© 2026 Aurum</p>
+          <p>© 2026 Aurum</p>
         </div>
       </footer>
     </div>

@@ -135,7 +135,7 @@ export default function DesignPage() {
           </div>
         </Section>
 
-        <Section id="type" title="Typography" intro="Inter for everything (UI, headings, body) and JetBrains Mono for data: timestamps, IDs, scores. The logo is an SVG image.">
+        <Section id="type" title="Typography" intro="Geist for everything (UI, headings, body), Geist Mono for data (timestamps, IDs, scores) and Instrument Serif italic for a few key words on the landing. The logo is an SVG image.">
           {TYPE.map(([token, sample, weight]) => (
             <div className="dp-type-row" key={token}>
               <code>{token}</code>

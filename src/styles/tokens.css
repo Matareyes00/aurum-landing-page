@@ -8,9 +8,10 @@
 :root {
   color-scheme: dark;
 
-  /* ---------- Tipografía: Inter (todo) + JetBrains Mono (datos) ---------- */
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  /* ---------- Tipografía: Geist (todo), Geist Mono (datos) e Instrument Serif itálica (palabras clave) ---------- */
+  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   /* Escala modular 1.25 (base 16px). Nada por debajo de 12px. */
   --text-xs: 0.75rem;    /* 12 — metadatos, timestamps (mono) */
@@ -38,30 +39,30 @@
   --tracking-caps: 0.08em;   /* eyebrows y labels en mono mayúscula */
 
   /* ---------- Color: identidad ---------- */
-  --black: #070503;
-  --ivory: #f1e9da;
-  --gold: #d4a94e;
-  --gold-hi: #f6e2a0;
+  --black: oklch(13.7% 0.011 70);
+  --ivory: oklch(95% 0.015 84);
+  --gold: oklch(74.9% 0.123 82);
+  --gold-hi: oklch(81.2% 0.123 83);
   --gold-deep: #8a6420;
 
   /* Superficies (neutros cálidos, de fondo a elevado) */
-  --surface-0: #070503;  /* fondo de página */
-  --surface-1: #110d09;  /* cards, paneles */
-  --surface-2: #1a1510;  /* inputs, filas hover, elevado */
-  --surface-3: #26201a;  /* modal, popover, hover de botón secundario */
+  --surface-0: oklch(13.7% 0.011 70);  /* fondo de página */
+  --surface-1: oklch(16.7% 0.014 73);  /* cards, paneles */
+  --surface-2: oklch(19.1% 0.018 73);  /* inputs, filas hover, elevado */
+  --surface-3: oklch(23.5% 0.025 75);  /* modal, popover, hover de botón secundario */
 
   /* Texto */
-  --text-primary: #f1e9da;   /* 16.9:1 sobre surface-0 */
-  --text-secondary: #b7aa97; /* 7.1:1 sobre surface-3 */
+  --text-primary: oklch(95% 0.015 84);   /* 16.9:1 sobre surface-0 */
+  --text-secondary: oklch(75.2% 0.029 83); /* 7.1:1 sobre surface-3 */
   --text-muted: #968b7b;     /* 4.8:1 sobre surface-3: mínimo AA para texto */
   --text-disabled: #6b6152;  /* solo para controles deshabilitados (exentos de AA) */
-  --text-on-accent: #070503; /* sobre gold y gold-hi */
+  --text-on-accent: oklch(18% 0.022 73); /* sobre gold y gold-hi */
   --text-on-status: #070503; /* sobre success/warning/error/info sólidos */
 
   /* Acción primaria (botón principal). En oscuro es dorado; en papel, tinta. */
-  --action-bg: #d4a94e;
-  --action-bg-hover: #f6e2a0;
-  --action-text: #070503;
+  --action-bg: oklch(74.9% 0.123 82);
+  --action-bg-hover: oklch(81.2% 0.123 83);
+  --action-text: oklch(18% 0.022 73);
 
   /* Bordes */
   --border-subtle: #2a231b;  /* divisores decorativos */
@@ -79,8 +80,8 @@
   --info: #8db4dc;
   --info-bg: #222427;
   --accent-bg: #2c2313;   /* tinte dorado (seleccionado, tag activo) */
-  --accent-text: #d4a94e; /* dorado como TEXTO (eyebrow, tag acento); en tema papel se oscurece */
-  --focus-color: #d4a94e; /* anillo de foco: ≥3:1 contra el fondo del tema */
+  --accent-text: oklch(74.9% 0.123 82); /* dorado como TEXTO (eyebrow, tag acento); en tema papel se oscurece */
+  --focus-color: oklch(74.9% 0.123 82); /* anillo de foco: ≥3:1 contra el fondo del tema */
 
   /* Severidad de QC → color funcional */
   --severity-major: var(--error);
